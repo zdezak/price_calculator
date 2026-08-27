@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Расчёт цены двери</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        body {
+            background: #f4f7fc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            padding: 30px 35px;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            max-width: 500px;
+            width: 100%;
+        }
+        h1 {
+            text-align: center;
+            font-weight: 500;
+            color: #1e293b;
+            margin-bottom: 25px;
+        }
+        .field {
+            margin-bottom: 18px;
+        }
+        label {
+            display: block;
+            font-weight: 600;
+            font-size: 14px;
+            color: #334155;
+            margin-bottom: 5px;
+        }
+        select, input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+            background: white;
+            transition: border 0.2s;
+        }
+        select:focus, input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.2);
+        }
+        .row {
+            display: flex;
+            gap: 15px;
+        }
+        .row .field {
+            flex: 1;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, opacity 0.2s;
+            margin-top: 8px;
+        }
+        button:hover:not(:disabled) {
+            background: #2563eb;
+        }
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f1f5f9;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: 500;
+            color: #0f172a;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px dashed #94a3b8;
+        }
+        .error {
+            color: #b91c1c;
+            background: #fee2e2;
+            border-color: #f87171;
+        }
+        .loading {
+            opacity: 0.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚪 Расчёт двери</h1>
+
+        <div class="field">
+            <label for="model">Модель</label>
+            <select id="model" disabled>
+                <option value="">Загрузка...</option>
+            </select>
+        </div>
+
+        <div class="field">
+            <label for="color">Цвет</label>
+            <select id="color" disabled>
+                <option value="">Загрузка...</option>
+            </select>
+        </div>
+
+        <div class="field">
+            <label for="glass">Стекло</label>
+            <select id="glass" disabled>
+                <option value="">Загрузка...</option>
+            </select>
+        </div>
+
+        <div class="row">
+            <div class="field">
+                <label for="height">Высота (мм)</label>
+                <input type="number" id="height" min="1" placeholder="Напр. 2000">
+            </div>
+            <div class="field">
+                <label for="width">Ширина (мм)</label>
+                <input type="number" id="width" min="1" placeholder="Напр. 800">
+            </div>
+        </div>
+
+        <button id="calcBtn" disabled>Рассчитать стоимость</button>
+
+        <div id="result">Ожидание расчёта...</div>
+    </div>
+
+<script src="/script.js"></script>
+</body>
+</html>
