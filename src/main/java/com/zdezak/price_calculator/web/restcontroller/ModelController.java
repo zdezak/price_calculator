@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.zdezak.price_calculator.domain.ModelType;
+import com.zdezak.price_calculator.service.ModelService;
 import com.zdezak.price_calculator.web.dto.ModelDto;
 
 import lombok.RequiredArgsConstructor;
@@ -16,14 +16,11 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class ModelController {
 
-    private List<ModelDto> models = List.of(
-            new ModelDto(1L, "Х", ModelType.NONE),
-            new ModelDto(2L, "1Х", ModelType.GLASS),
-            new ModelDto(3L, "2Х", ModelType.GLASS));
+    private final ModelService modelService;
 
     @GetMapping
     public List<ModelDto> getAllModel() {
-        return models;
+        return modelService.getAll();
     }
 
 }
