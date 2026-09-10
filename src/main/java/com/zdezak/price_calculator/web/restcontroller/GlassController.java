@@ -6,20 +6,25 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.zdezak.price_calculator.domain.entity.Glass;
 import com.zdezak.price_calculator.service.GlassService;
 import com.zdezak.price_calculator.web.dto.GlassDto;
+import com.zdezak.price_calculator.web.dto.mappers.GlassMapper;
 
 import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/glasses")
-@RequiredArgsConstructor 
+@RequiredArgsConstructor
 public class GlassController {
 
     private final GlassService glassService;
+    private final GlassMapper mapper;
 
     @GetMapping
     public List<GlassDto> getGlassesByModelType(@RequestParam(name = "modelType") String modelType) {
-        return glassService.getGlassesByModelType(modelType);
+        List<Glass> glasses = glassService.getGlassesByModelType(modelType);
+        List<GlassDto> dtos = mapper.toDto(glasses);
+        return dtos;
     }
 }

@@ -13,10 +13,10 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor 
 public class CalculateController {
     
-    private CalculateService calculateService;
+    private final CalculateService calculateService;
 
     @PostMapping
     public String calculatePrice(){
-        return "something text";
+        return calculateService.calculatePrice();
     }
 }

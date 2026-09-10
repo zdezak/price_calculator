@@ -6,16 +6,18 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 
 import com.zdezak.price_calculator.domain.ModelType;
-import com.zdezak.price_calculator.web.dto.GlassDto;
+import com.zdezak.price_calculator.domain.entity.Glass;
+import com.zdezak.price_calculator.repository.GlassRepository;
+import lombok.RequiredArgsConstructor;
 
 @Service
+@RequiredArgsConstructor 
 public class GlassService {
-    private List<GlassDto> glasses = List.of(
-            new GlassDto(1L, "Сатин", ModelType.GLASS),
-            new GlassDto(2L, "Нет", ModelType.NONE),
-            new GlassDto(3L, "Графит", ModelType.GLASS));
 
-    public List<GlassDto> getGlassesByModelType(String modelType) {
+    private final GlassRepository glassRepository;
+
+    public List<Glass> getGlassesByModelType(String modelType) {
+        List<Glass> glasses = glassRepository.findAll();
         ModelType type = ModelType.valueOf(modelType);
         return glasses
                 .stream()
