@@ -11,7 +11,6 @@ import com.zdezak.price_calculator.domain.SurchargeType;
 import com.zdezak.price_calculator.domain.entity.Color;
 import com.zdezak.price_calculator.domain.entity.Glass;
 import com.zdezak.price_calculator.domain.entity.Model;
-import com.zdezak.price_calculator.domain.entity.Size;
 import com.zdezak.price_calculator.repository.ColorRepository;
 import com.zdezak.price_calculator.repository.GlassRepository;
 import com.zdezak.price_calculator.repository.ModelRepository;

@@ -31,10 +31,10 @@ public class Glass {
     @Column(name = "glass_model_type")
     private ModelType modelType;
 
-    @Column(name = "glass_surcarge_value")
+    @Column(name = "glass_surcharge_value")
     private int surchargeValue;
 
-    @Column(name = "glass_surcarge_type")
+    @Column(name = "glass_surcharge_type")
     private SurchargeType surchargeType;
 
 }

@@ -146,11 +146,15 @@
 
     // Обработчик кнопки "Рассчитать"
     calcBtn.addEventListener('click', async function () {
-        // Собираем данные (передаём названия)
+        // Берём ID из data-атрибута выбранных опций
+        const modelOption = modelSelect.selectedOptions[0];
+        const colorOption = colorSelect.selectedOptions[0];
+        const glassOption = glassSelect.selectedOptions[0];
+
         const payload = {
-            modelName: modelSelect.value,
-            colorName: colorSelect.value,
-            glassName: glassSelect.value,
+            modelId: Number(modelOption.dataset.id),
+            colorId: Number(colorOption.dataset.id),
+            glassId: Number(glassOption.dataset.id),
             width: parseInt(widthInput.value),
             height: parseInt(heightInput.value)
         };
