@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,6 +10,7 @@
             box-sizing: border-box;
             font-family: Arial, sans-serif;
         }
+
         body {
             background: #f4f7fc;
             display: flex;
@@ -18,23 +20,27 @@
             margin: 0;
             padding: 20px;
         }
+
         .container {
             background: white;
             padding: 30px 35px;
             border-radius: 16px;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
             max-width: 500px;
             width: 100%;
         }
+
         h1 {
             text-align: center;
             font-weight: 500;
             color: #1e293b;
             margin-bottom: 25px;
         }
+
         .field {
             margin-bottom: 18px;
         }
+
         label {
             display: block;
             font-weight: 600;
@@ -42,7 +48,9 @@
             color: #334155;
             margin-bottom: 5px;
         }
-        select, input {
+
+        select,
+        input {
             width: 100%;
             padding: 10px 12px;
             border: 1px solid #cbd5e1;
@@ -51,18 +59,23 @@
             background: white;
             transition: border 0.2s;
         }
-        select:focus, input:focus {
+
+        select:focus,
+        input:focus {
             outline: none;
             border-color: #3b82f6;
-            box-shadow: 0 0 0 3px rgba(59,130,246,0.2);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
         }
+
         .row {
             display: flex;
             gap: 15px;
         }
+
         .row .field {
             flex: 1;
         }
+
         button {
             width: 100%;
             padding: 12px;
@@ -76,13 +89,16 @@
             transition: background 0.2s, opacity 0.2s;
             margin-top: 8px;
         }
+
         button:hover:not(:disabled) {
             background: #2563eb;
         }
+
         button:disabled {
             opacity: 0.5;
             cursor: not-allowed;
         }
+
         #result {
             margin-top: 20px;
             padding: 15px;
@@ -98,16 +114,49 @@
             justify-content: center;
             border: 1px dashed #94a3b8;
         }
+
         .error {
             color: #b91c1c;
             background: #fee2e2;
             border-color: #f87171;
         }
-        .loading {
-            opacity: 0.6;
+
+        .breakdown {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .breakdown.hidden {
+            display: none;
+        }
+
+        .breakdown-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            color: #334155;
+        }
+
+        .breakdown-row.total {
+            border-top: 1px solid #cbd5e1;
+            margin-top: 6px;
+            padding-top: 10px;
+            font-weight: 700;
+            font-size: 16px;
+            color: #0f172a;
+        }
+
+        .breakdown {
+            min-height: 200px;
+            /* столько, сколько занимает полностью заполненный */
         }
     </style>
 </head>
+
 <body>
     <div class="container">
         <h1>🚪 Расчёт двери</h1>
@@ -144,11 +193,39 @@
             </div>
         </div>
 
-        <button id="calcBtn" disabled>Рассчитать стоимость</button>
+        <button id="calcBtn" type="button" disabled>Рассчитать стоимость</button>
 
         <div id="result">Ожидание расчёта...</div>
+
+        <div id="breakdown" class="breakdown hidden">
+            <div class="breakdown-row">
+                <span>Базовая цена</span>
+                <span id="bBasePrice">—</span>
+            </div>
+            <div class="breakdown-row">
+                <span>Наценка. Цвет</span>
+                <span id="bColorSurcharge">—</span>
+            </div>
+            <div class="breakdown-row">
+                <span>Наценка. Стекло</span>
+                <span id="bGlassSurcharge">—</span>
+            </div>
+            <div class="breakdown-row">
+                <span>Наценка. Размер</span>
+                <span id="bSizeSurcharge">—</span>
+            </div>
+            <div class="breakdown-row">
+                <span>Наценка. Нестандарт</span>
+                <span id="bPercentSurcharge">—</span>
+            </div>
+            <div class="breakdown-row total">
+                <span>Итого</span>
+                <span id="bFinalPrice">—</span>
+            </div>
+        </div>
     </div>
 
-<script src="/script.js"></script>
+    <script src="/script.js"></script>
 </body>
+
 </html>

@@ -1,6 +1,6 @@
 // script.js
 (function () {
-    // DOM-элементы
+    // === DOM ===
     const modelSelect = document.getElementById('model');
     const colorSelect = document.getElementById('color');
     const glassSelect = document.getElementById('glass');
@@ -9,13 +9,19 @@
     const calcBtn = document.getElementById('calcBtn');
     const resultDiv = document.getElementById('result');
 
-    // Хранилище для соответствия id -> name (понадобится, если будем передавать id)
-    // Пока используем только name, но id сохраняем для возможного расширения.
-    let modelsData = [];
-    let colorsData = [];
-    let glassesData = [];
+    const breakdownDiv = document.getElementById('breakdown');
+    const bBasePrice = document.getElementById('bBasePrice');
+    const bColorSurcharge = document.getElementById('bColorSurcharge');
+    const bGlassSurcharge = document.getElementById('bGlassSurcharge');
+    const bSizeSurcharge = document.getElementById('bSizeSurcharge');
+    const bPercentSurcharge = document.getElementById('bPercentSurcharge');
+    const bFinalPrice = document.getElementById('bFinalPrice');
 
-    // Функция загрузки списка моделей (GET /models)
+    // === Хранилище данных с бэка ===
+    let modelsData = [];
+
+    // === Загрузка списков ===
+
     async function loadModels() {
         try {
             const response = await fetch('/models');
@@ -23,11 +29,6 @@
             const data = await response.json();
             modelsData = data;
             populateSelect(modelSelect, data, 'Выберите модель');
-            // После загрузки моделей, если есть выбранная, загружаем стёкла для неё
-            // Но лучше привязать к событию change, а пока просто установим первую модель как выбранную?
-            // Оставим пустым, пользователь сам выберет.
-            // Однако, чтобы стёкла загрузились, нужно вызвать loadGlasses при выборе.
-            // Установим слушатель change.
         } catch (error) {
             console.error('Ошибка загрузки моделей:', error);
             modelSelect.innerHTML = '<option value="">Ошибка загрузки</option>';
@@ -35,13 +36,11 @@
         }
     }
 
-    // Функция загрузки цветов (GET /colors)
     async function loadColors() {
         try {
             const response = await fetch('/colors');
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
             const data = await response.json();
-            colorsData = data;
             populateSelect(colorSelect, data, 'Выберите цвет');
         } catch (error) {
             console.error('Ошибка загрузки цветов:', error);
@@ -50,7 +49,6 @@
         }
     }
 
-    // Функция загрузки стёкол (POST /glasses) с передачей ModelType
     async function loadGlasses(modelType) {
         if (!modelType) {
             glassSelect.innerHTML = '<option value="">Сначала выберите модель</option>';
@@ -67,7 +65,6 @@
             const response = await fetch(`/glasses?modelType=${encodeURIComponent(modelType)}`);
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
             const data = await response.json();
-            glassesData = data;
             populateSelect(glassSelect, data, 'Выберите стекло');
             checkFormValidity();
         } catch (error) {
@@ -77,9 +74,9 @@
         }
     }
 
-    // Универсальная функция заполнения select из массива объектов {id, name, ...}
     function populateSelect(selectElement, data, placeholderText = 'Выберите...') {
         selectElement.innerHTML = '';
+
         const emptyOption = document.createElement('option');
         emptyOption.value = '';
         emptyOption.textContent = placeholderText;
@@ -88,11 +85,9 @@
         if (Array.isArray(data) && data.length > 0) {
             data.forEach(item => {
                 const option = document.createElement('option');
-                // Используем name как value (так как в DTO расчёта используются названия)
-                option.value = item.name;
+                option.value = item.id;
                 option.textContent = item.name;
-                // Можно сохранить id в data-атрибуте для будущего использования
-                option.dataset.id = item.id;
+                option.dataset.modelType = item.modelType ?? '';
                 selectElement.appendChild(option);
             });
             selectElement.disabled = false;
@@ -105,56 +100,62 @@
         }
     }
 
-    // Проверка заполненности формы
+    // === Валидация формы ===
+
     function checkFormValidity() {
-        const modelSelected = modelSelect.value && modelSelect.value !== '';
-        const colorSelected = colorSelect.value && colorSelect.value !== '';
-        const glassSelected = glassSelect.value && glassSelect.value !== '';
+        const modelSelected = modelSelect.value !== '';
+        const colorSelected = colorSelect.value !== '';
+        const glassSelected = glassSelect.value !== '';
         const widthVal = parseInt(widthInput.value);
         const heightVal = parseInt(heightInput.value);
         const widthValid = !isNaN(widthVal) && widthVal > 0;
         const heightValid = !isNaN(heightVal) && heightVal > 0;
 
-        const allFilled = modelSelected && colorSelected && glassSelected && widthValid && heightValid;
-        calcBtn.disabled = !allFilled;
-        return allFilled;
+        calcBtn.disabled = !(modelSelected && colorSelected && glassSelected && widthValid && heightValid);
     }
 
-    // Обработчик изменения модели – перезагружаем стёкла
+    // === Обработчик смены модели ===
+
     modelSelect.addEventListener('change', function () {
-        const selectedOption = this.options[this.selectedIndex];
-        // Получаем ModelType из data-атрибута? Но у нас в DTO есть modelType, но мы не сохранили его в option.
-        // Мы можем либо добавить его в data-атрибут при заполнении, либо найти в modelsData по имени.
-        // Проще: найти в modelsData по выбранному name.
-        const selectedName = this.value;
-        if (selectedName) {
-            const model = modelsData.find(m => m.name === selectedName);
-            if (model) {
-                loadGlasses(model.modelType);
-                return;
-            }
-        }
-        // Если не нашли или выбрана пустая строка
-        loadGlasses(null);
+        const selectedOption = this.selectedOptions[0];
+        const modelType = selectedOption?.dataset.modelType;
+        loadGlasses(modelType || null);
     });
 
-    // Остальные обработчики изменений
     colorSelect.addEventListener('change', checkFormValidity);
     glassSelect.addEventListener('change', checkFormValidity);
     widthInput.addEventListener('input', checkFormValidity);
     heightInput.addEventListener('input', checkFormValidity);
 
-    // Обработчик кнопки "Рассчитать"
-    calcBtn.addEventListener('click', async function () {
-        // Берём ID из data-атрибута выбранных опций
-        const modelOption = modelSelect.selectedOptions[0];
-        const colorOption = colorSelect.selectedOptions[0];
-        const glassOption = glassSelect.selectedOptions[0];
+    // === Отображение разбивки цены ===
 
+    function formatMoney(value) {
+        // value приходит строкой или числом, приводим к числу с двумя знаками
+        const num = Number(value);
+        return num.toFixed(2) + ' ₽';
+    }
+
+    function showBreakdown(price) {
+        bBasePrice.textContent = formatMoney(price.basePrice);
+        bColorSurcharge.textContent = formatMoney(price.colorSurcharge);
+        bGlassSurcharge.textContent = formatMoney(price.glassSurcharge);
+        bSizeSurcharge.textContent = formatMoney(price.sizeSurcharge);
+        bPercentSurcharge.textContent = price.percentSurcharge + ' %';
+        bFinalPrice.textContent = formatMoney(price.finalPrice);
+        breakdownDiv.classList.remove('hidden');
+    }
+
+    function hideBreakdown() {
+        breakdownDiv.classList.add('hidden');
+    }
+
+    // === Обработчик кнопки "Рассчитать" ===
+
+    calcBtn.addEventListener('click', async function () {
         const payload = {
-            modelId: Number(modelOption.dataset.id),
-            colorId: Number(colorOption.dataset.id),
-            glassId: Number(glassOption.dataset.id),
+            modelId: Number(modelSelect.value),
+            colorId: Number(colorSelect.value),
+            glassId: Number(glassSelect.value),
             width: parseInt(widthInput.value),
             height: parseInt(heightInput.value)
         };
@@ -174,17 +175,19 @@
             if (!response.ok) {
                 let errorText = `Ошибка ${response.status}`;
                 try {
-                    const errBody = await response.text();
-                    if (errBody) errorText += `: ${errBody}`;
-                } catch (e) { }
+                    const errBody = await response.json();
+                    if (errBody && errBody.error) errorText = errBody.error;
+                } catch (e) { /* тело не JSON — оставляем стандартный текст */ }
                 throw new Error(errorText);
             }
 
             const result = await response.json();
-            resultDiv.textContent = `💰 Итого: ${result.finalPrice} ₽`;
+            resultDiv.textContent = `💰 Итого: ${formatMoney(result.finalPrice)}`;
             resultDiv.className = '';
+            showBreakdown(result);
         } catch (error) {
             console.error('Ошибка расчёта:', error);
+            hideBreakdown();
             resultDiv.textContent = `❌ Ошибка: ${error.message}`;
             resultDiv.className = 'error';
         } finally {
@@ -193,30 +196,23 @@
         }
     });
 
-    // Инициализация: загружаем модели и цвета параллельно
+    // === Инициализация ===
+
     async function init() {
-        // Блокируем все select на время загрузки
         modelSelect.disabled = true;
         colorSelect.disabled = true;
         glassSelect.disabled = true;
 
         await Promise.all([loadModels(), loadColors()]);
 
-        // После загрузки моделей и цветов разблокируем их
         modelSelect.disabled = false;
         colorSelect.disabled = false;
 
-        // Если есть первая модель – можно автоматически загрузить стёкла для неё?
-        // Но лучше оставить пользователю выбор, поэтому не загружаем автоматически.
-        // Однако select стёкол всё ещё заблокирован. Разблокируется при выборе модели.
-        // Показываем подсказку в стекле
         glassSelect.innerHTML = '<option value="">Выберите модель сначала</option>';
         glassSelect.disabled = true;
 
-        // Проверяем валидность (все поля пустые – кнопка неактивна)
         checkFormValidity();
     }
 
-    // Запускаем
     init();
 })();
