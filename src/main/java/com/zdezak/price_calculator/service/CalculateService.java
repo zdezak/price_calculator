@@ -1,12 +1,17 @@
 package com.zdezak.price_calculator.service;
 
+import java.math.BigDecimal;
+
 import org.springframework.stereotype.Service;
 
 import com.zdezak.price_calculator.domain.exception.InvalidSizeException;
+import com.zdezak.price_calculator.domain.exception.ResourceNotFoundException;
 import com.zdezak.price_calculator.domain.value.Door;
 import com.zdezak.price_calculator.domain.value.Price;
 import com.zdezak.price_calculator.repository.ColorRepository;
 import com.zdezak.price_calculator.repository.GlassRepository;
+import com.zdezak.price_calculator.repository.ModelColorSurchargeRepository;
+import com.zdezak.price_calculator.repository.ModelGlassSurchargeRepository;
 import com.zdezak.price_calculator.repository.ModelRepository;
 import com.zdezak.price_calculator.repository.SizeRepository;
 
@@ -19,7 +24,9 @@ public class CalculateService {
     private final ModelRepository modelRepository;
     private final GlassRepository glassRepository;
     private final ColorRepository colorRepository;
-    private final SizeRepository sIzeRepository;
+    private final SizeRepository sizeRepository;
+    private final ModelColorSurchargeRepository modelColorSurchargeRepository;
+    private final ModelGlassSurchargeRepository modelGlassSurchargeRepository;
 
     private final int CROSS_WIDTH = 900;
     private final int MIN_HEIGHT = 350;
@@ -31,18 +38,38 @@ public class CalculateService {
     private final int[] STANDARD_WIDTHS = { 400, 600, 700, 800, 900 };
     private final int SIZE_SURCHARGE_VALUE = 300;
 
-    public String calculatePrice(Door door) {
+    public Price calculatePrice(Door door) {
 
-        Price price = new Price();
-        price.setBasePrice(modelRepository.getReferenceById(door.getModelId()).getBasePrice());
-        price.setColorSurcharge(colorRepository.getReferenceById(door.getColorId()).getSurchargeValue());
-        price.setGlassSurcharge(glassRepository.getReferenceById(door.getGlassId()).getSurchargeValue());
-        price.setSizeSurcharge(calculateSizeSurcharge(door.getWidth()));
-        price.setPercentSurcharge(calculatePercentSurcharge(door.getHeight(), door.getWidth()));
-        int fullPrice = price.calculateFullPrice();
-        return "(" + price.getBasePrice() + "+" + price.getColorSurcharge() + "+" + price.getGlassSurcharge() + "+"
-                + price.getSizeSurcharge() + ") X " + (100 + price.getPercentSurcharge()) + "% = "
-                + fullPrice;
+        BigDecimal basePrice = modelRepository.findById(door.getModelId())
+                .orElseThrow(() -> new ResourceNotFoundException("Model not found with id=" + door.getModelId()))
+                .getBasePrice();
+        BigDecimal colorSurcharge = modelColorSurchargeRepository
+                .findByModelIdAndColorId(door.getModelId(), door.getColorId())
+                .orElseThrow(
+                        () -> new ResourceNotFoundException("No color surcharge for modelId=" + door.getModelId()
+                                + " and colorId=" + door.getColorId()))
+                .getSurchargeValue();
+
+        BigDecimal glassSurcharge = modelGlassSurchargeRepository
+                .findByModelIdAndGlassId(door.getModelId(), door.getGlassId())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "No glass surcharge for modelId=" + door.getModelId()
+                                + " and glassId=" + door.getGlassId()))
+                .getSurchargeValue();
+
+        BigDecimal sizeSurcharge = BigDecimal.valueOf(calculateSizeSurcharge(door.getWidth()));
+
+        BigDecimal percentSurcharge = BigDecimal.valueOf(calculatePercentSurcharge(door.getHeight(), door.getWidth()));
+
+        Price price = Price.builder()
+                .basePrice(basePrice)
+                .colorSurcharge(colorSurcharge)
+                .glassSurcharge(glassSurcharge)
+                .sizeSurcharge(sizeSurcharge)
+                .percentSurcharge(percentSurcharge)
+                .build();
+
+        return price;
     }
 
     private int calculatePercentSurcharge(int height, int width) {

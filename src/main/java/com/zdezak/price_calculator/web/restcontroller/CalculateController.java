@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.zdezak.price_calculator.domain.value.Door;
+import com.zdezak.price_calculator.domain.value.Price;
 import com.zdezak.price_calculator.service.CalculateService;
 import com.zdezak.price_calculator.web.dto.DoorDto;
 import com.zdezak.price_calculator.web.dto.mappers.DoorMapper;
@@ -21,8 +22,8 @@ public class CalculateController {
     private final DoorMapper mapper;
 
     @PostMapping
-    public String calculatePrice(@RequestBody DoorDto doorDto) {
-        Door door = mapper.toEntity(doorDto);
+    public Price calculatePrice(@RequestBody DoorDto dto) {
+        Door door = mapper.toEntity(dto);
         return calculateService.calculatePrice(door);
     }
 }

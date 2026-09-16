@@ -180,8 +180,8 @@
                 throw new Error(errorText);
             }
 
-            const result = await response.text();
-            resultDiv.textContent = `✅ Результат: ${result}`;
+            const result = await response.json();
+            resultDiv.textContent = `💰 Итого: ${result.finalPrice} ₽`;
             resultDiv.className = '';
         } catch (error) {
             console.error('Ошибка расчёта:', error);

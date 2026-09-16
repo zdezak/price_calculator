@@ -1,30 +1,39 @@
 package com.zdezak.price_calculator.domain.value;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 
-@Data
-@AllArgsConstructor
-@NoArgsConstructor
+import lombok.Builder;
+import lombok.Getter;
+
+@Getter
+@Builder
 public class Price {
 
-    private int basePrice;
+    private final BigDecimal basePrice;
+    @Builder.Default
+    private final BigDecimal colorSurcharge = BigDecimal.ZERO;
+    @Builder.Default
+    private final BigDecimal glassSurcharge = BigDecimal.ZERO;
+    @Builder.Default
+    private final BigDecimal sizeSurcharge = BigDecimal.ZERO;
+    @Builder.Default
+    private final BigDecimal percentSurcharge = BigDecimal.ZERO;
 
-    private int colorSurcharge;
+    private static final BigDecimal HUNDRED = BigDecimal.valueOf(100);
 
-    private int glassSurcharge;
-
-    private int sizeSurcharge;
-
-    private int percentSurcharge;
-
-    public int calculateFullPrice() {
-        int standardPrice = basePrice + glassSurcharge + colorSurcharge + sizeSurcharge;
-        if (percentSurcharge == 0) {
+    public BigDecimal getFinalPrice() {
+        BigDecimal standardPrice = basePrice
+                .add(colorSurcharge)
+                .add(glassSurcharge)
+                .add(sizeSurcharge);
+        if (percentSurcharge.compareTo(BigDecimal.ZERO) == 0) {
             return standardPrice;
         }
-        int fullPrice = standardPrice * (100 + percentSurcharge) / 100;
+
+        BigDecimal fullPrice = standardPrice
+                .multiply(HUNDRED.add(percentSurcharge))
+                .divide(HUNDRED, 2, RoundingMode.HALF_UP);
         return fullPrice;
     }
 

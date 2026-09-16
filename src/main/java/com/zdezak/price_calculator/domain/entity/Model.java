@@ -1,5 +1,7 @@
 package com.zdezak.price_calculator.domain.entity;
 
+import java.math.BigDecimal;
+
 import com.zdezak.price_calculator.domain.ModelType;
 
 import jakarta.persistence.Column;
@@ -8,14 +10,12 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Data
 @Entity
 @Table(name = "models")
-@AllArgsConstructor
 @NoArgsConstructor
 public class Model {
 
@@ -31,6 +31,6 @@ public class Model {
     private ModelType modelType;
 
     @Column(name = "model_base_price")
-    private int basePrice;
+    private BigDecimal basePrice;
 
 }
