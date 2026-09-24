@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.zdezak.price_calculator.domain.exception.InvalidSizeException;
+import com.zdezak.price_calculator.domain.exception.PriceImportException;
 import com.zdezak.price_calculator.domain.exception.ResourceNotFoundException;
 
 @RestControllerAdvice
@@ -25,6 +26,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(InvalidSizeException.class)
     public ResponseEntity<Map<String, String>> handle(InvalidSizeException ex) {
         log.warn("Invalid size: {}", ex.getMessage());
+        return ResponseEntity.badRequest().body(Map.of("error", ex.getMessage()));
+    }
+
+    @ExceptionHandler(PriceImportException.class)
+    public ResponseEntity<Map<String, String>> handle(PriceImportException ex) {
+        log.warn("Import failed: {}", ex.getMessage());
         return ResponseEntity.badRequest().body(Map.of("error", ex.getMessage()));
     }
 }
