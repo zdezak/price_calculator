@@ -3,30 +3,32 @@ package com.zdezak.price_calculator.domain.util.parsers.sheet;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.springframework.stereotype.Component;
 
 import com.zdezak.price_calculator.domain.exception.PriceImportException;
+import com.zdezak.price_calculator.domain.util.parsers.CellReader;
 import com.zdezak.price_calculator.domain.util.parsers.dto.ParsedColor;
 
 @Component
 public class ColorSheetParser {
 
     private static final int NAME_CELL_NUMBER = 0;
+    private static final String NAME_CELL = "Название";
 
     public List<ParsedColor> parse(Sheet sheet) {
 
         List<ParsedColor> result = new ArrayList<>();
 
         Row headers = sheet.getRow(0);
-        if (headers == null || !isHeader(headers.getCell(NAME_CELL_NUMBER), "Название")) {
+
+        if (headers == null || !CellReader.isHeader(headers, NAME_CELL_NUMBER, NAME_CELL)) {
             throw new PriceImportException("Invalid headers in colors sheet");
         }
         int rowNumber = 1;
         Row row = sheet.getRow(rowNumber);
-        if (row == null || isBlankRow(row)) {
+        if (row == null || CellReader.isBlankRow(row, NAME_CELL_NUMBER)) {
             throw new PriceImportException("Table is empty in colors sheet");
         }
 
@@ -35,7 +37,7 @@ public class ColorSheetParser {
 
         while (row != null) {
 
-            if (isBlankRow(row)) {
+            if (CellReader.isBlankRow(row, NAME_CELL_NUMBER)) {
                 if (dataStarted) {
                     dataEnded = true;
                 }
@@ -54,17 +56,9 @@ public class ColorSheetParser {
         return result;
     }
 
-    private boolean isHeader(Cell cell, String header) {
-        return cell != null && cell.getStringCellValue().trim().equals(header);
-    }
-
     private ParsedColor parseRow(Row row) {
-        String name = row.getCell(NAME_CELL_NUMBER).getStringCellValue().trim();
+        String name = CellReader.readString(row, NAME_CELL_NUMBER, NAME_CELL);
         return new ParsedColor(name);
     }
 
-    private boolean isBlankRow(Row row) {
-        Cell colorCell = row.getCell(NAME_CELL_NUMBER);
-        return colorCell == null || colorCell.getStringCellValue().isBlank();
-    }
 }
