@@ -24,9 +24,9 @@ public class ModelSheetParserTest {
 
     ModelSheetParser parser = new ModelSheetParser();
     Workbook book;
-    static final int nameCellNumber = 0;
-    static final int typeCellNumber = 1;
-    static final int basePriceCellNumber = 2;
+    static final int NAME_CELL_NUMBER = 0;
+    static final int TYPE_CELL_NUMBER = 1;
+    static final int BASE_PRICE_CELL_NAMBER = 2;
 
     @AfterEach
     void tearDown() throws IOException {
@@ -92,9 +92,9 @@ public class ModelSheetParserTest {
         Sheet sheet = buildSheet(models);
         int rowNumber = 1;
         Row row = sheet.createRow(rowNumber);
-        row.createCell(nameCellNumber).setCellValue("Х");
-        row.createCell(typeCellNumber).setCellValue("WRONG");
-        row.createCell(basePriceCellNumber).setCellValue(new BigDecimal("1000").doubleValue());
+        row.createCell(NAME_CELL_NUMBER).setCellValue("Х");
+        row.createCell(TYPE_CELL_NUMBER).setCellValue("WRONG");
+        row.createCell(BASE_PRICE_CELL_NAMBER).setCellValue(new BigDecimal("1000").doubleValue());
 
         assertThatExceptionOfType(PriceImportException.class)
                 .isThrownBy(() -> parser.parse(sheet))
@@ -167,9 +167,9 @@ public class ModelSheetParserTest {
         for (ParsedModel model : models) {
             rowNumber = rowNumber + 1;
             Row row = sheet.createRow(rowNumber);
-            row.createCell(nameCellNumber).setCellValue(model.name());
-            row.createCell(typeCellNumber).setCellValue(model.type().name());
-            row.createCell(basePriceCellNumber).setCellValue(model.basePrice().doubleValue());
+            row.createCell(NAME_CELL_NUMBER).setCellValue(model.name());
+            row.createCell(TYPE_CELL_NUMBER).setCellValue(model.type().name());
+            row.createCell(BASE_PRICE_CELL_NAMBER).setCellValue(model.basePrice().doubleValue());
         }
 
         return sheet;
