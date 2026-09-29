@@ -83,7 +83,7 @@ public class GlassSheetParserTest {
                 new ParsedGlass("Сатин", ModelType.GLASS),
                 new ParsedGlass("Сатин бронза", ModelType.GLASS));
         Sheet sheet = buildSheet(glasses);
-        sheet.createRow(3); // blank row
+        sheet.createRow(3); // intentionally empty row between data rows
         Row row = sheet.createRow(4);
         row.createCell(GlassHeaders.NAME.cellNumber()).setCellValue("Нет");
         row.createCell(GlassHeaders.TYPE.cellNumber()).setCellValue(ModelType.NONE.name());

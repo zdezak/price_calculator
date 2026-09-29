@@ -109,7 +109,7 @@ public class ModelSheetParserTest {
 
         Sheet sheet = buildSheet(models);
         int rowNumber = 5;
-        sheet.createRow(rowNumber); // blank row
+        sheet.createRow(rowNumber); // intentionally empty row between data rows
 
         rowNumber++;
         Row row = sheet.createRow(rowNumber);

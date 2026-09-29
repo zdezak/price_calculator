@@ -84,7 +84,7 @@ public class ColorSheetParserTest {
         header.createCell(ColorHeaders.NAME.cellNumber()).setCellValue(ColorHeaders.NAME.title());
         sheet.createRow(1).createCell(ColorHeaders.NAME.cellNumber()).setCellValue("name1");
         sheet.createRow(2).createCell(ColorHeaders.NAME.cellNumber()).setCellValue("name2");
-        sheet.createRow(3); // blank row
+        sheet.createRow(3); // intentionally empty row between data rows
         sheet.createRow(4).createCell(ColorHeaders.NAME.cellNumber()).setCellValue("name4");
 
         assertThatExceptionOfType(PriceImportException.class)
