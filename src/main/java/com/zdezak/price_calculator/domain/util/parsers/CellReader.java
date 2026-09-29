@@ -9,6 +9,7 @@ import com.zdezak.price_calculator.domain.ModelType;
 import com.zdezak.price_calculator.domain.exception.PriceImportException;
 
 public final class CellReader {
+    public static final String MARKER = "Не используется";
 
     public static String readString(Row row, Header header) {
         Cell cell = row.getCell(header.cellNumber());
@@ -28,6 +29,22 @@ public final class CellReader {
         BigDecimal decimal = BigDecimal.valueOf(cell.getNumericCellValue()).setScale(2, RoundingMode.HALF_UP);
 
         return decimal;
+    }
+
+    public static BigDecimal readDecimalOrMarker(Row row, Header header) {
+        Cell cell = row.getCell(header.cellNumber());
+        if(cell == null){
+            throw new PriceImportException(header.title() + " is empty (row " + (row.getRowNum() + 1) + "). Use marker '" + MARKER + "' for unused cells");
+        }
+        if(cell.getCellType() == CellType.STRING){
+            String s = cell.getStringCellValue().trim();
+            if(s.equals(MARKER)) return null;
+            throw new PriceImportException(header.title() + " has unexpected text '"+s+"' (row "+(row.getRowNum()+1)+")");
+        }
+        if (cell.getCellType() == CellType.NUMERIC) {
+            return BigDecimal.valueOf(cell.getNumericCellValue()).setScale(2, RoundingMode.HALF_UP);
+        }
+        throw new PriceImportException(header.title() + " has unsupported type (row " + (row.getRowNum() + 1) + ")");
     }
 
     public static ModelType readModelType(Row row, Header header) {
