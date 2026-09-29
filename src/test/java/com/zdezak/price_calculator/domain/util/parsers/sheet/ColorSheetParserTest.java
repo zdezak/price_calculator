@@ -17,11 +17,11 @@ import org.junit.jupiter.api.Test;
 
 import com.zdezak.price_calculator.domain.exception.PriceImportException;
 import com.zdezak.price_calculator.domain.util.parsers.dto.ParsedColor;
+import com.zdezak.price_calculator.domain.util.parsers.headers.ColorHeaders;
 
 public class ColorSheetParserTest {
     ColorSheetParser parser = new ColorSheetParser();
     Workbook book;
-    static final int NAME_CELL_NUMBER = 0;
 
     @AfterEach
     void tearDown() throws IOException {
@@ -81,11 +81,11 @@ public class ColorSheetParserTest {
         book = new XSSFWorkbook();
         Sheet sheet = book.createSheet();
         Row header = sheet.createRow(0);
-        header.createCell(0).setCellValue("Название");
-        sheet.createRow(1).createCell(0).setCellValue("name1");
-        sheet.createRow(2).createCell(0).setCellValue("name2");
+        header.createCell(ColorHeaders.NAME.cellNumber()).setCellValue(ColorHeaders.NAME.title());
+        sheet.createRow(1).createCell(ColorHeaders.NAME.cellNumber()).setCellValue("name1");
+        sheet.createRow(2).createCell(ColorHeaders.NAME.cellNumber()).setCellValue("name2");
         sheet.createRow(3);
-        sheet.createRow(4).createCell(0).setCellValue("name4");
+        sheet.createRow(4).createCell(ColorHeaders.NAME.cellNumber()).setCellValue("name4");
 
         assertThatExceptionOfType(PriceImportException.class)
                 .isThrownBy(() -> parser.parse(sheet))
@@ -128,7 +128,7 @@ public class ColorSheetParserTest {
 
         int rowNumber = 0;
         Row header = sheet.createRow(rowNumber);
-        header.createCell(0).setCellValue("Название");
+        header.createCell(ColorHeaders.NAME.cellNumber()).setCellValue(ColorHeaders.NAME.title());
 
         if (colors.isEmpty()) {
             return sheet;
@@ -137,7 +137,7 @@ public class ColorSheetParserTest {
         for (ParsedColor color : colors) {
             rowNumber = rowNumber + 1;
             Row row = sheet.createRow(rowNumber);
-            row.createCell(NAME_CELL_NUMBER).setCellValue(color.name());
+            row.createCell(ColorHeaders.NAME.cellNumber()).setCellValue(color.name());
         }
 
         return sheet;

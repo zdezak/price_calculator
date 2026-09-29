@@ -10,12 +10,10 @@ import org.springframework.stereotype.Component;
 import com.zdezak.price_calculator.domain.exception.PriceImportException;
 import com.zdezak.price_calculator.domain.util.parsers.CellReader;
 import com.zdezak.price_calculator.domain.util.parsers.dto.ParsedColor;
+import com.zdezak.price_calculator.domain.util.parsers.headers.ColorHeaders;
 
 @Component
 public class ColorSheetParser {
-
-    private static final int NAME_CELL_NUMBER = 0;
-    private static final String NAME_CELL = "Название";
 
     public List<ParsedColor> parse(Sheet sheet) {
 
@@ -23,12 +21,12 @@ public class ColorSheetParser {
 
         Row headers = sheet.getRow(0);
 
-        if (headers == null || !CellReader.isHeader(headers, NAME_CELL_NUMBER, NAME_CELL)) {
+        if (headers == null || !CellReader.isHeader(headers, ColorHeaders.NAME)) {
             throw new PriceImportException("Invalid headers in colors sheet");
         }
         int rowNumber = 1;
         Row row = sheet.getRow(rowNumber);
-        if (row == null || CellReader.isBlankRow(row, NAME_CELL_NUMBER)) {
+        if (row == null || CellReader.isBlankRow(row, ColorHeaders.NAME)) {
             throw new PriceImportException("Table is empty in colors sheet");
         }
 
@@ -37,7 +35,7 @@ public class ColorSheetParser {
 
         while (row != null) {
 
-            if (CellReader.isBlankRow(row, NAME_CELL_NUMBER)) {
+            if (CellReader.isBlankRow(row, ColorHeaders.NAME)) {
                 if (dataStarted) {
                     dataEnded = true;
                 }
@@ -57,7 +55,7 @@ public class ColorSheetParser {
     }
 
     private ParsedColor parseRow(Row row) {
-        String name = CellReader.readString(row, NAME_CELL_NUMBER, NAME_CELL);
+        String name = CellReader.readString(row, ColorHeaders.NAME);
         return new ParsedColor(name);
     }
 

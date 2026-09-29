@@ -19,14 +19,12 @@ import org.junit.jupiter.api.Test;
 import com.zdezak.price_calculator.domain.ModelType;
 import com.zdezak.price_calculator.domain.exception.PriceImportException;
 import com.zdezak.price_calculator.domain.util.parsers.dto.ParsedModel;
+import com.zdezak.price_calculator.domain.util.parsers.headers.ModelHeaders;
 
 public class ModelSheetParserTest {
 
     ModelSheetParser parser = new ModelSheetParser();
     Workbook book;
-    static final int NAME_CELL_NUMBER = 0;
-    static final int TYPE_CELL_NUMBER = 1;
-    static final int BASE_PRICE_CELL_NAMBER = 2;
 
     @AfterEach
     void tearDown() throws IOException {
@@ -92,13 +90,13 @@ public class ModelSheetParserTest {
         Sheet sheet = buildSheet(models);
         int rowNumber = 1;
         Row row = sheet.createRow(rowNumber);
-        row.createCell(NAME_CELL_NUMBER).setCellValue("Х");
-        row.createCell(TYPE_CELL_NUMBER).setCellValue("WRONG");
-        row.createCell(BASE_PRICE_CELL_NAMBER).setCellValue(new BigDecimal("1000").doubleValue());
+        row.createCell(ModelHeaders.NAME.cellNumber()).setCellValue("Х");
+        row.createCell(ModelHeaders.TYPE.cellNumber()).setCellValue("WRONG");
+        row.createCell(ModelHeaders.BASE_PRICE.cellNumber()).setCellValue(1000);
 
         assertThatExceptionOfType(PriceImportException.class)
                 .isThrownBy(() -> parser.parse(sheet))
-                .withMessageContaining("Model type not found");
+                .withMessageContaining("Unknown " + ModelHeaders.TYPE.title());
     }
 
     @Test
@@ -110,8 +108,14 @@ public class ModelSheetParserTest {
         }
 
         Sheet sheet = buildSheet(models);
-        int rowNumber = 3;
+        int rowNumber = 5;
         sheet.createRow(rowNumber);
+
+        rowNumber++;
+        Row row = sheet.createRow(rowNumber);
+        row.createCell(ModelHeaders.NAME.cellNumber()).setCellValue("Х");
+        row.createCell(ModelHeaders.TYPE.cellNumber()).setCellValue(ModelType.NONE.name());
+        row.createCell(ModelHeaders.BASE_PRICE.cellNumber()).setCellValue(1000);
 
         assertThatExceptionOfType(PriceImportException.class)
                 .isThrownBy(() -> parser.parse(sheet))
@@ -156,9 +160,9 @@ public class ModelSheetParserTest {
 
         int rowNumber = 0;
         Row header = sheet.createRow(rowNumber);
-        header.createCell(0).setCellValue("Название");
-        header.createCell(1).setCellValue("Тип модели");
-        header.createCell(2).setCellValue("Базовая цена");
+        header.createCell(ModelHeaders.NAME.cellNumber()).setCellValue(ModelHeaders.NAME.title());
+        header.createCell(ModelHeaders.TYPE.cellNumber()).setCellValue(ModelHeaders.TYPE.title());
+        header.createCell(ModelHeaders.BASE_PRICE.cellNumber()).setCellValue(ModelHeaders.BASE_PRICE.title());
 
         if (models.isEmpty()) {
             return sheet;
@@ -167,9 +171,9 @@ public class ModelSheetParserTest {
         for (ParsedModel model : models) {
             rowNumber = rowNumber + 1;
             Row row = sheet.createRow(rowNumber);
-            row.createCell(NAME_CELL_NUMBER).setCellValue(model.name());
-            row.createCell(TYPE_CELL_NUMBER).setCellValue(model.type().name());
-            row.createCell(BASE_PRICE_CELL_NAMBER).setCellValue(model.basePrice().doubleValue());
+            row.createCell(ModelHeaders.NAME.cellNumber()).setCellValue(model.name());
+            row.createCell(ModelHeaders.TYPE.cellNumber()).setCellValue(model.type().name());
+            row.createCell(ModelHeaders.BASE_PRICE.cellNumber()).setCellValue(model.basePrice().doubleValue());
         }
 
         return sheet;
