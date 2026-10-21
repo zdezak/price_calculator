@@ -3,10 +3,6 @@ package com.zdezak.price_calculator.domain.util.parsers.sheet;
 import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigDecimal;
-<<<<<<< HEAD
-=======
-import java.math.RoundingMode;
->>>>>>> 6f9c6b4036068444a3b02024ae6f9db77e759162
 import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
