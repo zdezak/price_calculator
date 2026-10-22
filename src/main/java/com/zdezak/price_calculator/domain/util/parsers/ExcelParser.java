@@ -7,6 +7,7 @@ import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
 import org.springframework.stereotype.Component;
 
+import com.zdezak.price_calculator.domain.exception.PriceImportException;
 import com.zdezak.price_calculator.domain.util.parsers.dto.ParsedPrice;
 import com.zdezak.price_calculator.domain.util.parsers.sheet.ColorSheetParser;
 import com.zdezak.price_calculator.domain.util.parsers.sheet.GlassSheetParser;
@@ -28,20 +29,25 @@ public class ExcelParser {
 
     public ParsedPrice parse(InputStream inputStream) throws IOException {
         try (
-                Workbook book = WorkbookFactory.create(inputStream);) {
-            Sheet modelSheet = book.getSheet("Модели");
-            Sheet colorSheet = book.getSheet("Цвета");
-            Sheet glassSheet = book.getSheet("Стекла");
-            Sheet colorSurchargeSheet = book.getSheet("Наценка за цвет");
-            Sheet glassSurchargeSheet = book.getSheet("Наценка за стекло");
+                Workbook book = WorkbookFactory.create(inputStream)) {
 
             return ParsedPrice.builder()
-                    .models(modelParser.parse(modelSheet))
-                    .colors(colorParser.parse(colorSheet))
-                    .glasses(glassParser.parse(glassSheet))
-                    .colorSurcharges(colorSurchargeParser.parse(colorSurchargeSheet))
-                    .glassSurcharges(glassSurchargeParser.parse(glassSurchargeSheet))
+                    .models(modelParser.parse(requireSheet(book, "Модели")))
+                    .colors(colorParser.parse(requireSheet(book, "Цвета")))
+                    .glasses(glassParser.parse(requireSheet(book, "Стекла")))
+                    .colorSurcharges(colorSurchargeParser.parse(requireSheet(book, "Наценка за цвет")))
+                    .glassSurcharges(glassSurchargeParser.parse(requireSheet(book, "Наценка за стекло")))
                     .build();
         }
+    }
+
+    private Sheet requireSheet(Workbook book, String nameSheet) {
+        Sheet sheet = book.getSheet(nameSheet);
+        if (sheet == null) {
+            throw new PriceImportException(
+                    "Sheet '" + nameSheet + "' not found in workbook");
+        }
+
+        return sheet;
     }
 }
