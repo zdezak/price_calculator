@@ -3,6 +3,8 @@ package com.zdezak.price_calculator.service;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
@@ -43,6 +45,7 @@ public class PricePersistenceService {
 
     @Transactional
     public void replaceAll(ParsedPrice parsed) {
+        validateUnique(parsed);
         deleteAll();
         List<Model> models = saveModels(parsed.getModels());
         List<Color> colors = saveColors(parsed.getColors());
@@ -132,7 +135,7 @@ public class PricePersistenceService {
     }
 
     private void saveGlassSurcharges(List<ParsedModelGlass> modelGlasses, List<Model> models, List<Glass> glasses) {
-        List<ModelGlassSurcharge> glassSurchanges = new ArrayList<>();
+        List<ModelGlassSurcharge> glassSurcharges = new ArrayList<>();
         int skipped = 0;
 
         Map<String, Model> modelMap = models.stream().collect(Collectors.toMap(Model::getName, (model) -> model));
@@ -166,9 +169,39 @@ public class PricePersistenceService {
             entity.setModel(model);
             entity.setGlass(glass);
             entity.setSurchargeValue(modelGlass.surcharge());
-            glassSurchanges.add(entity);
+            glassSurcharges.add(entity);
         }
-        log.info("Saved {} glass surcharge pairs, skipped {} incompatible", modelGlasses.size() - skipped, skipped);
-        modelGlassSurchargeRepository.saveAll(glassSurchanges);
+        log.info("Saved {} glass surcharge pairs, skipped {} incompatible", glassSurcharges.size(), skipped);
+        modelGlassSurchargeRepository.saveAll(glassSurcharges);
     }
+
+    private void validateUnique(ParsedPrice parsedPrice) {
+        assertNoDuplicates(parsedPrice.getModels(), ParsedModel::name, "Модели");
+        assertNoDuplicates(parsedPrice.getColors(), ParsedColor::name, "Цвета");
+        assertNoDuplicates(parsedPrice.getGlasses(), ParsedGlass::name, "Стекла");
+        assertNoDuplicates(parsedPrice.getColorSurcharges(),
+                modelColor -> new ModelColorKey(modelColor.modelName(), modelColor.colorName()), "Наценка на цвет");
+        assertNoDuplicates(parsedPrice.getGlassSurcharges(),
+                modelGlass -> new ModelGlassKey(modelGlass.modelName(), modelGlass.glassName()), "Наценка на стекло");
+    }
+
+    private <T, K> void assertNoDuplicates(List<T> items, Function<T, K> keyExtractor, String sheetName) {
+        Map<K, Long> counts = items.stream()
+                .collect(Collectors.groupingBy(keyExtractor, Collectors.counting()));
+        Set<K> duplicates = counts.entrySet().stream()
+                .filter(e -> e.getValue() > 1)
+                .map(Map.Entry::getKey)
+                .collect(Collectors.toSet());
+        if (!duplicates.isEmpty()) {
+            throw new PriceImportException(
+                    String.format("Есть дубликаты на листе '%s': %s", sheetName, duplicates));
+        }
+    }
+
+    private record ModelColorKey(String model, String color) {
+    }
+
+    private record ModelGlassKey(String model, String glass) {
+    }
+
 }
