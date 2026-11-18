@@ -25,8 +25,8 @@ import com.zdezak.price_calculator.domain.util.parsers.dto.ParsedModelGlass;
 import com.zdezak.price_calculator.domain.util.parsers.headers.ModelGlassHeaders;
 
 public class ModelGlassMatrixParserTest {
-    ModelGlassMatrixParser parser = new ModelGlassMatrixParser();
-    Workbook book;
+    private ModelGlassMatrixParser parser = new ModelGlassMatrixParser();
+    private Workbook book;
 
     @AfterEach
     void tearDown() throws IOException {

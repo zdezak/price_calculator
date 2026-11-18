@@ -22,13 +22,13 @@ public class ExcelParserIntegrationTest {
     private static final BigDecimal ZERO = new BigDecimal("0.00");
     private static final BigDecimal THREE_HUNDRED = new BigDecimal("300.00");
 
-    ModelSheetParser modelParser = new ModelSheetParser();
-    ColorSheetParser colorParser = new ColorSheetParser();
-    GlassSheetParser glassParser = new GlassSheetParser();
-    ModelColorMatrixParser modelColorMatrixParser = new ModelColorMatrixParser();
-    ModelGlassMatrixParser modelGlassMatrixParser = new ModelGlassMatrixParser();
+    private ModelSheetParser modelParser = new ModelSheetParser();
+    private ColorSheetParser colorParser = new ColorSheetParser();
+    private GlassSheetParser glassParser = new GlassSheetParser();
+    private ModelColorMatrixParser modelColorMatrixParser = new ModelColorMatrixParser();
+    private ModelGlassMatrixParser modelGlassMatrixParser = new ModelGlassMatrixParser();
 
-    ExcelParser excelParser = new ExcelParser(modelParser, colorParser, glassParser, modelColorMatrixParser,
+    private ExcelParser excelParser = new ExcelParser(modelParser, colorParser, glassParser, modelColorMatrixParser,
             modelGlassMatrixParser);
 
     @Test
@@ -50,8 +50,8 @@ public class ExcelParserIntegrationTest {
                             tuple("Х", "Моно керамика", THREE_HUNDRED),
                             tuple("3Х", "Бетон светлый", ZERO),
                             tuple("3Х", "Моно керамика", THREE_HUNDRED),
-                            tuple("Ф1К", "Бетон светлый", ZERO),
-                            tuple("Ф1К", "Моно керамика", ZERO));
+                            tuple("Ф8", "Бетон светлый", ZERO),
+                            tuple("Ф8", "Моно керамика", ZERO));
 
             assertThat(result.getGlassSurcharges())
                     .extracting(ParsedModelGlass::modelName, ParsedModelGlass::glassName)

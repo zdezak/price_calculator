@@ -23,8 +23,8 @@ import com.zdezak.price_calculator.domain.util.parsers.headers.ModelHeaders;
 
 public class ModelSheetParserTest {
 
-    ModelSheetParser parser = new ModelSheetParser();
-    Workbook book;
+    private ModelSheetParser parser = new ModelSheetParser();
+    private Workbook book;
 
     @AfterEach
     void tearDown() throws IOException {
@@ -150,7 +150,7 @@ public class ModelSheetParserTest {
         assertThat(result)
                 .hasSize(4)
                 .extracting(ParsedModel::name)
-                .containsExactly("Х", "3Х", "4Х", "5Х");
+                .containsExactly("Х", "3Х", "4Х", "Ф8");
 
     }
 

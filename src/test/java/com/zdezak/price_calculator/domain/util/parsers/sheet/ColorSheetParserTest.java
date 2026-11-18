@@ -20,8 +20,8 @@ import com.zdezak.price_calculator.domain.util.parsers.dto.ParsedColor;
 import com.zdezak.price_calculator.domain.util.parsers.headers.ColorHeaders;
 
 public class ColorSheetParserTest {
-    ColorSheetParser parser = new ColorSheetParser();
-    Workbook book;
+    private ColorSheetParser parser = new ColorSheetParser();
+    private Workbook book;
 
     @AfterEach
     void tearDown() throws IOException {

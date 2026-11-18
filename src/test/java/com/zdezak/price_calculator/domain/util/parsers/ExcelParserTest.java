@@ -40,18 +40,18 @@ import com.zdezak.price_calculator.domain.util.parsers.sheet.ModelSheetParser;
 public class ExcelParserTest {
 
     @Mock
-    ModelSheetParser modelParser;
+    private ModelSheetParser modelParser;
     @Mock
-    ColorSheetParser colorParser;
+    private ColorSheetParser colorParser;
     @Mock
-    GlassSheetParser glassParser;
+    private GlassSheetParser glassParser;
     @Mock
-    ModelColorMatrixParser colorSurchargeParser;
+    private ModelColorMatrixParser colorSurchargeParser;
     @Mock
-    ModelGlassMatrixParser glassSurchargeParser;
+    private ModelGlassMatrixParser glassSurchargeParser;
 
     @InjectMocks
-    ExcelParser excelParser;
+    private ExcelParser excelParser;
 
     @Test
     void shouldPassCorrectSheetToEachParser() throws IOException {

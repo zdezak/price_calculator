@@ -34,17 +34,17 @@ import com.zdezak.price_calculator.repository.SizeRepository;
 @ExtendWith(MockitoExtension.class)
 public class CalculateServiceTest {
     @Mock
-    ModelRepository modelRepository;
+    private ModelRepository modelRepository;
     @Mock
-    GlassRepository glassRepository;
+    private GlassRepository glassRepository;
     @Mock
-    ColorRepository colorRepository;
+    private ColorRepository colorRepository;
     @Mock
-    SizeRepository sizeRepository;
+    private SizeRepository sizeRepository;
     @Mock
-    ModelColorSurchargeRepository modelColorSurchargeRepository;
+    private ModelColorSurchargeRepository modelColorSurchargeRepository;
     @Mock
-    ModelGlassSurchargeRepository modelGlassSurchargeRepository;
+    private ModelGlassSurchargeRepository modelGlassSurchargeRepository;
 
     @InjectMocks
     private CalculateService calculateService;

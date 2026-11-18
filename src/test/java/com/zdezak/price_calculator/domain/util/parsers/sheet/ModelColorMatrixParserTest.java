@@ -24,8 +24,8 @@ import com.zdezak.price_calculator.domain.util.parsers.dto.ParsedModelColor;
 import com.zdezak.price_calculator.domain.util.parsers.headers.ModelColorHeaders;
 
 public class ModelColorMatrixParserTest {
-    ModelColorMatrixParser parser = new ModelColorMatrixParser();
-    Workbook book;
+    private ModelColorMatrixParser parser = new ModelColorMatrixParser();
+    private Workbook book;
     private static final BigDecimal ZERO = new BigDecimal("0.00");
     private static final BigDecimal THREE_HUNDRED = new BigDecimal("300.00");
 
@@ -171,8 +171,8 @@ public class ModelColorMatrixParserTest {
                         tuple("Х", "Моно керамика", THREE_HUNDRED),
                         tuple("3Х", "Бетон светлый", ZERO),
                         tuple("3Х", "Моно керамика", THREE_HUNDRED),
-                        tuple("Ф1К", "Бетон светлый", ZERO),
-                        tuple("Ф1К", "Моно керамика", ZERO));
+                        tuple("Ф8", "Бетон светлый", ZERO),
+                        tuple("Ф8", "Моно керамика", ZERO));
 
     }
 

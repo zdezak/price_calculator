@@ -20,8 +20,8 @@ import com.zdezak.price_calculator.domain.util.parsers.dto.ParsedGlass;
 import com.zdezak.price_calculator.domain.util.parsers.headers.GlassHeaders;
 
 public class GlassSheetParserTest {
-    GlassSheetParser parser = new GlassSheetParser();
-    Workbook book;
+    private GlassSheetParser parser = new GlassSheetParser();
+    private Workbook book;
 
     @AfterEach
     void tearDown() throws IOException {
