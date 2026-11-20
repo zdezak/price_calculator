@@ -46,6 +46,7 @@ public class PricePersistenceService {
     @Transactional
     public void replaceAll(ParsedPrice parsed) {
         validateUnique(parsed);
+        // TODO: validate semantics before deleteAll/inserts (TECH_DEBT.md, "Валидация до вставок")
         deleteAll();
         List<Model> models = saveModels(parsed.getModels());
         List<Color> colors = saveColors(parsed.getColors());
