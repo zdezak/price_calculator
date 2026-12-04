@@ -11,18 +11,18 @@ import com.zdezak.price_calculator.repository.GlassRepository;
 import lombok.RequiredArgsConstructor;
 
 @Service
-@RequiredArgsConstructor 
+@RequiredArgsConstructor
 public class GlassService {
 
     private final GlassRepository glassRepository;
 
     public List<Glass> getGlassesByModelType(String modelType) {
         List<Glass> glasses = glassRepository.findAll();
-        ModelType type = ModelType.valueOf(modelType);
+        ModelType type = ModelType.fromString(modelType);
         return glasses
                 .stream()
                 .filter(glass -> glass.getModelType().equals(type))
                 .collect(Collectors.toList());
     }
-
+    
 }
