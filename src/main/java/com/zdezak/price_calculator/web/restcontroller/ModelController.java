@@ -11,8 +11,11 @@ import com.zdezak.price_calculator.service.ModelService;
 import com.zdezak.price_calculator.web.dto.ModelDto;
 import com.zdezak.price_calculator.web.dto.mappers.ModelMapper;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
+@Tag(name = "Catalogs", description = "Reference data for calculators")
 @RestController
 @RequestMapping("/models")
 @RequiredArgsConstructor
@@ -22,8 +25,9 @@ public class ModelController {
 
     private final ModelMapper mapper;
 
+    @Operation(summary = "Get all door models", description = "Returns a list of all door models available in the price list.")
     @GetMapping
-    public List<ModelDto> getAllModel() {
+    public List<ModelDto> getAllModels() {
         List<Model> models = modelService.getAll();
         List<ModelDto> dtos = mapper.toDto(models);
         return dtos;

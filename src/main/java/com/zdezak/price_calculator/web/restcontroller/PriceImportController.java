@@ -13,8 +13,14 @@ import org.springframework.web.multipart.MultipartFile;
 import com.zdezak.price_calculator.domain.exception.PriceImportException;
 import com.zdezak.price_calculator.service.PriceImportService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
+@Tag(name = "Admin", description = "Price list management")
 @RestController
 @RequestMapping("/import")
 @RequiredArgsConstructor
@@ -22,8 +28,14 @@ public class PriceImportController {
 
     private final PriceImportService importService;
 
+    @Operation(summary = "Import price list from Excel", description = "Completely replaces the current price list with data from the uploaded Excel file.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "All new data applied"),
+            @ApiResponse(responseCode = "400", description = "File have errors")
+    })
     @PostMapping
-    public ResponseEntity<String> importPrice(@RequestParam("file") MultipartFile file) {
+    public ResponseEntity<String> importPrice(
+            @Parameter(description = "Excel file with price data (.xlsx or .xls)") @RequestParam("file") MultipartFile file) {
         if (file.isEmpty()) {
             throw new PriceImportException("Файл пуст");
         }
