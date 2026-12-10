@@ -24,23 +24,15 @@ import com.zdezak.price_calculator.domain.entity.ModelGlassSurcharge;
 import com.zdezak.price_calculator.domain.exception.InvalidSizeException;
 import com.zdezak.price_calculator.domain.value.Door;
 import com.zdezak.price_calculator.domain.value.Price;
-import com.zdezak.price_calculator.repository.ColorRepository;
-import com.zdezak.price_calculator.repository.GlassRepository;
 import com.zdezak.price_calculator.repository.ModelColorSurchargeRepository;
 import com.zdezak.price_calculator.repository.ModelGlassSurchargeRepository;
 import com.zdezak.price_calculator.repository.ModelRepository;
-import com.zdezak.price_calculator.repository.SizeRepository;
+
 
 @ExtendWith(MockitoExtension.class)
 public class CalculateServiceTest {
     @Mock
     private ModelRepository modelRepository;
-    @Mock
-    private GlassRepository glassRepository;
-    @Mock
-    private ColorRepository colorRepository;
-    @Mock
-    private SizeRepository sizeRepository;
     @Mock
     private ModelColorSurchargeRepository modelColorSurchargeRepository;
     @Mock

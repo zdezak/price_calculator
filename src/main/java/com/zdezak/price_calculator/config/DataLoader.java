@@ -17,7 +17,6 @@ import com.zdezak.price_calculator.repository.GlassRepository;
 import com.zdezak.price_calculator.repository.ModelColorSurchargeRepository;
 import com.zdezak.price_calculator.repository.ModelGlassSurchargeRepository;
 import com.zdezak.price_calculator.repository.ModelRepository;
-import com.zdezak.price_calculator.repository.SizeRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -28,7 +27,6 @@ public class DataLoader implements CommandLineRunner {
         private final ColorRepository colorRepository;
         private final GlassRepository glassRepository;
         private final ModelRepository modelRepository;
-        private final SizeRepository sizeRepository;
         private final ModelColorSurchargeRepository modelColorSurchargeRepository;
         private final ModelGlassSurchargeRepository modelGlassSurchargeRepository;
 
@@ -36,8 +34,7 @@ public class DataLoader implements CommandLineRunner {
         public void run(String... args) throws Exception {
                 if (modelRepository.count() > 0
                                 || colorRepository.count() > 0
-                                || glassRepository.count() > 0
-                                || sizeRepository.count() > 0) {
+                                || glassRepository.count() > 0) {
                         return;
                 }
                 Model modelX = createModel("Х", new BigDecimal(1000), ModelType.NONE);

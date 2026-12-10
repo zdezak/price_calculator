@@ -8,12 +8,9 @@ import com.zdezak.price_calculator.domain.exception.InvalidSizeException;
 import com.zdezak.price_calculator.domain.exception.ResourceNotFoundException;
 import com.zdezak.price_calculator.domain.value.Door;
 import com.zdezak.price_calculator.domain.value.Price;
-import com.zdezak.price_calculator.repository.ColorRepository;
-import com.zdezak.price_calculator.repository.GlassRepository;
 import com.zdezak.price_calculator.repository.ModelColorSurchargeRepository;
 import com.zdezak.price_calculator.repository.ModelGlassSurchargeRepository;
 import com.zdezak.price_calculator.repository.ModelRepository;
-import com.zdezak.price_calculator.repository.SizeRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -22,9 +19,6 @@ import lombok.RequiredArgsConstructor;
 public class CalculateService {
 
     private final ModelRepository modelRepository;
-    private final GlassRepository glassRepository;
-    private final ColorRepository colorRepository;
-    private final SizeRepository sizeRepository;
     private final ModelColorSurchargeRepository modelColorSurchargeRepository;
     private final ModelGlassSurchargeRepository modelGlassSurchargeRepository;
 
