@@ -20,7 +20,7 @@ public class Color {
     @Column(name = "color_id")
     private Long id;
 
-    @Column(name = "color_name")
+    @Column(name = "color_name", unique = true, nullable = false)
     private String name;
 
 }
