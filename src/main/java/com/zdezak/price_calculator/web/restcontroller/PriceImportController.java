@@ -10,9 +10,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.zdezak.price_calculator.domain.exception.PriceImportException;
 import com.zdezak.price_calculator.service.PriceImportService;
 import com.zdezak.price_calculator.web.dto.ErrorResponse;
+import com.zdezak.price_calculator.web.exception.InvalidFileException;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -42,12 +42,12 @@ public class PriceImportController {
     public ResponseEntity<String> importPrice(
             @Parameter(description = "Excel file with price data (.xlsx or .xls)") @RequestParam("file") MultipartFile file) {
         if (file.isEmpty()) {
-            throw new PriceImportException("Файл пуст");
+            throw new InvalidFileException("Файл пуст");
         }
         try (InputStream in = file.getInputStream()) {
             importService.importFromExcel(in);
         } catch (IOException e) {
-            throw new PriceImportException("Не удалось прочитать файл");
+            throw new InvalidFileException("Не удалось прочитать файл");
         }
         return ResponseEntity.ok("Файл успешно загружен и цены применены");
     }
