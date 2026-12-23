@@ -64,17 +64,48 @@ public class GlassSheetParserTest {
 
         assertThatExceptionOfType(PriceImportException.class)
                 .isThrownBy(() -> parser.parse(sheet))
-                .withMessageContaining("empty");
+                .withMessageContaining("Стекла")
+                .withMessageContaining("таблица пустая");
     }
 
     @Test
-    void shouldThrow_whenHeadersIncorrect() {
+    void shouldThrow_whenNoHeaders() {
         book = new XSSFWorkbook();
-        Sheet sheet = book.createSheet();
+        Sheet sheet = book.createSheet("Стекла");
 
         assertThatExceptionOfType(PriceImportException.class)
                 .isThrownBy(() -> parser.parse(sheet))
-                .withMessageContaining("Invalid headers");
+                .withMessageContaining("Стекла");
+    }
+
+    @Test
+    void shouldThrow_whenHeaderNameIncorrect() {
+        book = new XSSFWorkbook();
+        Sheet sheet = book.createSheet("Стекла");
+        Row headers = sheet.createRow(0);
+        headers.createCell(GlassHeaders.NAME.cellNumber()).setCellValue("НЕПРАВИЛЬНО");
+        headers.createCell(GlassHeaders.TYPE.cellNumber()).setCellValue(GlassHeaders.TYPE.title());
+
+        assertThatExceptionOfType(PriceImportException.class)
+                .isThrownBy(() -> parser.parse(sheet))
+                .withMessageContaining("Стекла")
+                .withMessageContaining("1")
+                .withMessageContaining("Название");
+    }
+
+    @Test
+    void shouldThrow_whenHeaderTypeIncorrect() {
+        book = new XSSFWorkbook();
+        Sheet sheet = book.createSheet("Стекла");
+        Row headers = sheet.createRow(0);
+        headers.createCell(GlassHeaders.NAME.cellNumber()).setCellValue(GlassHeaders.NAME.title());
+        headers.createCell(GlassHeaders.TYPE.cellNumber()).setCellValue("НЕПРАВИЛЬНО");
+
+        assertThatExceptionOfType(PriceImportException.class)
+                .isThrownBy(() -> parser.parse(sheet))
+                .withMessageContaining("Стекла")
+                .withMessageContaining("2")
+                .withMessageContaining("Тип модели");
     }
 
     @Test
@@ -90,7 +121,9 @@ public class GlassSheetParserTest {
 
         assertThatExceptionOfType(PriceImportException.class)
                 .isThrownBy(() -> parser.parse(sheet))
-                .withMessageContaining("Fix the file or remove trailing rows");
+                .withMessageContaining("Стекла")
+                .withMessageContaining("5")
+                .withMessageContaining("Исправьте файл или удалите лишние строки");
     }
 
     @Test
@@ -127,7 +160,7 @@ public class GlassSheetParserTest {
 
     private Sheet buildSheet(List<ParsedGlass> glasses) {
         book = new XSSFWorkbook();
-        Sheet sheet = book.createSheet();
+        Sheet sheet = book.createSheet("Стекла");
         int rowNumber = 0;
         Row headers = sheet.createRow(rowNumber);
         headers.createCell(GlassHeaders.NAME.cellNumber()).setCellValue(GlassHeaders.NAME.title());

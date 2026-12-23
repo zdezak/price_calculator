@@ -59,18 +59,31 @@ public class ModelColorMatrixParserTest {
         Sheet sheet = buildSheet(List.of(), List.of(color), surcharge);
         assertThatExceptionOfType(PriceImportException.class)
                 .isThrownBy(() -> parser.parse(sheet))
-                .withMessageContaining("Table is empty in color surcharge sheet");
+                .withMessageContaining("Наценка за цвет")
+                .withMessageContaining("таблица пустая");
+    }
+
+    @Test
+    void shouldThrow_whenNoHeaders() {
+        book = new XSSFWorkbook();
+        Sheet sheet = book.createSheet("Наценка за цвет");
+
+        assertThatExceptionOfType(PriceImportException.class)
+                .isThrownBy(() -> parser.parse(sheet))
+                .withMessageContaining("Наценка за цвет");
     }
 
     @Test
     void shouldThrow_whenHeaderIncorrect() {
         book = new XSSFWorkbook();
-        Sheet sheet = book.createSheet();
+        Sheet sheet = book.createSheet("Наценка за цвет");
         sheet.createRow(0).createCell(ModelColorHeaders.MODEL.cellNumber()).setCellValue("WRONG");
 
         assertThatExceptionOfType(PriceImportException.class)
                 .isThrownBy(() -> parser.parse(sheet))
-                .withMessageContaining("Invalid header in color surcharge sheet (column 1)");
+                .withMessageContaining("Наценка за цвет")
+                .withMessageContaining("1")
+                .withMessageContaining("Модель");
     }
 
     @Test
@@ -81,7 +94,9 @@ public class ModelColorMatrixParserTest {
 
         assertThatExceptionOfType(PriceImportException.class)
                 .isThrownBy(() -> parser.parse(sheet))
-                .withMessageContaining("Not found any color name in color surcharge sheet (column 2)");
+                .withMessageContaining("Наценка за цвет")
+                .withMessageContaining("2")
+                .withMessageContaining("цветов");
     }
 
     @Test
@@ -97,8 +112,9 @@ public class ModelColorMatrixParserTest {
 
         assertThatExceptionOfType(PriceImportException.class)
                 .isThrownBy(() -> parser.parse(sheet))
-                .withMessageContaining(
-                        "Blank row at line 4 followed by data. Fix the file or remove trailing rows in color surcharge sheet.");
+                .withMessageContaining("Наценка за цвет")
+                .withMessageContaining("4")
+                .withMessageContaining("Исправьте файл или удалите лишние строки");
     }
 
     @Test
@@ -113,8 +129,9 @@ public class ModelColorMatrixParserTest {
 
         assertThatExceptionOfType(PriceImportException.class)
                 .isThrownBy(() -> parser.parse(sheet))
-                .withMessageContaining(
-                        "Data found at position 4 after a blank column. Fix the file or remove trailing columns.");
+                .withMessageContaining("Наценка за цвет")
+                .withMessageContaining("4")
+                .withMessageContaining("Исправьте файл или удалите лишние столбцы");
     }
 
     @Test
@@ -136,7 +153,7 @@ public class ModelColorMatrixParserTest {
     @Test
     void shouldThrow_whenNullCellInMiddleOfHeaders() {
         book = new XSSFWorkbook();
-        Sheet sheet = book.createSheet();
+        Sheet sheet = book.createSheet("Наценка за цвет");
         Row headers = sheet.createRow(0);
         headers.createCell(ModelColorHeaders.MODEL.cellNumber()).setCellValue(ModelColorHeaders.MODEL.title());
         headers.createCell(1).setCellValue("Бетон серый");
@@ -152,8 +169,9 @@ public class ModelColorMatrixParserTest {
 
         assertThatExceptionOfType(PriceImportException.class)
                 .isThrownBy(() -> parser.parse(sheet))
-                .withMessageContaining(
-                        "Data found at position 11 after a blank column. Fix the file or remove trailing columns.");
+                .withMessageContaining("Наценка за цвет")
+                .withMessageContaining("11")
+                .withMessageContaining("Исправьте файл или удалите лишние столбцы");
     }
 
     @Test
@@ -178,7 +196,7 @@ public class ModelColorMatrixParserTest {
 
     private Sheet buildSheet(List<ParsedModel> models, List<ParsedColor> colors, BigDecimal surcharge) {
         book = new XSSFWorkbook();
-        Sheet sheet = book.createSheet();
+        Sheet sheet = book.createSheet("Наценка за цвет");
         int rowNumber = 0;
         int headerNumber = 0;
 

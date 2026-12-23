@@ -7,6 +7,7 @@ import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
 import org.springframework.stereotype.Component;
 
+import com.zdezak.price_calculator.domain.exception.ErrorMessages;
 import com.zdezak.price_calculator.domain.exception.PriceImportException;
 import com.zdezak.price_calculator.domain.util.parsers.dto.ParsedPrice;
 import com.zdezak.price_calculator.domain.util.parsers.sheet.ColorSheetParser;
@@ -44,8 +45,7 @@ public class ExcelParser {
     private Sheet requireSheet(Workbook book, String nameSheet) {
         Sheet sheet = book.getSheet(nameSheet);
         if (sheet == null) {
-            throw new PriceImportException(
-                    "Sheet '" + nameSheet + "' not found in workbook");
+            throw new PriceImportException(String.format(ErrorMessages.SHEET_NOT_FOUND, nameSheet));
         }
 
         return sheet;

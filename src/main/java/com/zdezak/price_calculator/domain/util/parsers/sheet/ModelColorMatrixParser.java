@@ -10,6 +10,7 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.springframework.stereotype.Component;
 
+import com.zdezak.price_calculator.domain.exception.ErrorMessages;
 import com.zdezak.price_calculator.domain.exception.PriceImportException;
 import com.zdezak.price_calculator.domain.util.parsers.CellReader;
 import com.zdezak.price_calculator.domain.util.parsers.Header;
@@ -24,10 +25,15 @@ public class ModelColorMatrixParser {
         int rowNumber = 0;
 
         Row headers = sheet.getRow(rowNumber);
-        if (headers == null || !CellReader.isHeader(headers, ModelColorHeaders.MODEL)) {
+        if (headers == null) {
             throw new PriceImportException(
-                    String.format("Invalid header in color surcharge sheet (column %d)",
-                            (ModelColorHeaders.MODEL.cellNumber() + 1)));
+                    String.format(ErrorMessages.NO_HEADERS, sheet.getSheetName()));
+        }
+        if (!CellReader.isHeader(headers, ModelColorHeaders.MODEL)) {
+            throw new PriceImportException(
+                    String.format(ErrorMessages.INVALID_HEADER, sheet.getSheetName(),
+                            ModelColorHeaders.MODEL.cellNumber() + 1,
+                            ModelColorHeaders.MODEL.title()));
         }
         int headerNumber = 1;
         Cell header = headers.getCell(headerNumber);
@@ -41,19 +47,18 @@ public class ModelColorMatrixParser {
             if (!isBlankHeaderCell(headers.getCell(i))) {
                 throw new PriceImportException(
                         String.format(
-                                "Data found at position %d after a blank column. Fix the file or remove trailing columns.",
-                                (i + 1)));
+                                ErrorMessages.BLANK_COLUMN_BEFORE_DATA, sheet.getSheetName(), i + 1));
 
             }
         }
         if (colors.isEmpty()) {
             throw new PriceImportException(
-                    String.format("Not found any color name in color surcharge sheet (column %d)", headerNumber + 1));
+                    String.format(ErrorMessages.NOT_FOUND_NAMES, sheet.getSheetName(), "цветов", headerNumber + 1));
         }
         rowNumber++;
         Row row = sheet.getRow(rowNumber);
         if (row == null || CellReader.isBlankRow(row, ModelColorHeaders.MODEL)) {
-            throw new PriceImportException("Table is empty in color surcharge sheet");
+            throw new PriceImportException(String.format(ErrorMessages.TABLE_EMPTY, sheet.getSheetName()));
         }
 
         boolean dataStarted = false;
@@ -66,13 +71,11 @@ public class ModelColorMatrixParser {
             } else {
                 if (dataEnded) {
                     throw new PriceImportException(
-                            String.format("Blank row at line %d followed by data. " +
-                                    "Fix the file or remove trailing rows in color surcharge sheet.",
-                                    (rowNumber + 1)));
+                            String.format(ErrorMessages.BLANK_ROW_BEFORE_DATA, sheet.getSheetName(), (rowNumber + 1)));
                 }
                 dataStarted = true;
                 for (Header color : colors) {
-                    ParsedModelColor pair = parseRow(row, ModelColorHeaders.MODEL, color);
+                    ParsedModelColor pair = parseRow(row, ModelColorHeaders.MODEL, color, sheet.getSheetName());
                     result.add(pair);
 
                 }
@@ -85,15 +88,19 @@ public class ModelColorMatrixParser {
         return result;
     }
 
-    private ParsedModelColor parseRow(Row row, Header modelHeader, Header colorHeader) {
-        String model = CellReader.readString(row, modelHeader);
-        String color = colorHeader.title();
-        // В этой версии каждая модель может быть сделана в каждом из доступных цветов. 
-        // Использование маркеров не предполагается.
-        // See ModelGlassMatrixParser for marker-aware parsing.
-        BigDecimal surcharge = CellReader.readDecimal(row, colorHeader);
+    private ParsedModelColor parseRow(Row row, Header modelHeader, Header colorHeader, String sheetName) {
+        try {
+            String model = CellReader.readString(row, modelHeader);
+            String color = colorHeader.title();
+            // В этой версии каждая модель может быть сделана в каждом из доступных цветов.
+            // Использование маркеров не предполагается.
+            // See ModelGlassMatrixParser for marker-aware parsing.
+            BigDecimal surcharge = CellReader.readDecimal(row, colorHeader);
 
-        return new ParsedModelColor(model, color, surcharge);
+            return new ParsedModelColor(model, color, surcharge);
+        } catch (Exception e) {
+            throw new PriceImportException(String.format("Лист '%s': %s", sheetName, e.getMessage()));
+        }
     }
 
     private boolean isBlankHeaderCell(Cell cell) {

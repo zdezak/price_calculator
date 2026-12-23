@@ -63,23 +63,37 @@ public class ColorSheetParserTest {
 
         assertThatExceptionOfType(PriceImportException.class)
                 .isThrownBy(() -> parser.parse(sheet))
-                .withMessageContaining("empty");
+                .withMessageContaining("Цвета")
+                .withMessageContaining("таблица пустая");
+    }
+
+    @Test
+    void shouldThrow_whenNoHeaders() {
+        book = new XSSFWorkbook();
+        Sheet sheet = book.createSheet("Цвета");
+
+        assertThatExceptionOfType(PriceImportException.class)
+                .isThrownBy(() -> parser.parse(sheet))
+                .withMessageContaining("Цвета");
     }
 
     @Test
     void shouldThrow_whenHeadersIncorrect() {
         book = new XSSFWorkbook();
-        Sheet sheet = book.createSheet();
+        Sheet sheet = book.createSheet("Цвета");
+        Row header = sheet.createRow(0);
+        header.createCell(ColorHeaders.NAME.cellNumber()).setCellValue("НЕПРАВИЛЬНО");
 
         assertThatExceptionOfType(PriceImportException.class)
                 .isThrownBy(() -> parser.parse(sheet))
-                .withMessageContaining("Invalid headers");
+                .withMessageContaining("Цвета")
+                .withMessageContaining("Название");
     }
 
     @Test
     void shouldThrow_whenBlankRowInMiddle() {
         book = new XSSFWorkbook();
-        Sheet sheet = book.createSheet();
+        Sheet sheet = book.createSheet("Цвета");
         Row header = sheet.createRow(0);
         header.createCell(ColorHeaders.NAME.cellNumber()).setCellValue(ColorHeaders.NAME.title());
         sheet.createRow(1).createCell(ColorHeaders.NAME.cellNumber()).setCellValue("name1");
@@ -89,7 +103,9 @@ public class ColorSheetParserTest {
 
         assertThatExceptionOfType(PriceImportException.class)
                 .isThrownBy(() -> parser.parse(sheet))
-                .withMessageContaining("Fix the file or remove trailing rows");
+                .withMessageContaining("Цвета")
+                .withMessageContaining("5")
+                .withMessageContaining("Исправьте файл или удалите лишние строки");
     }
 
     @Test
@@ -124,7 +140,7 @@ public class ColorSheetParserTest {
 
     private Sheet buildSheet(List<ParsedColor> colors) {
         book = new XSSFWorkbook();
-        Sheet sheet = book.createSheet();
+        Sheet sheet = book.createSheet("Цвета");
 
         int rowNumber = 0;
         Row header = sheet.createRow(rowNumber);

@@ -70,17 +70,66 @@ public class ModelSheetParserTest {
         Sheet sheet = buildSheet(models);
         assertThatExceptionOfType(PriceImportException.class)
                 .isThrownBy(() -> parser.parse(sheet))
-                .withMessageContaining("empty");
+                .withMessageContaining("Модели")
+                .withMessageContaining("таблица пустая");
     }
 
     @Test
-    void shouldThrow_whenHeadersIncorrect() {
+    void shouldThrow_whenNoHeaders() {
         book = new XSSFWorkbook();
-        Sheet sheet = book.createSheet();
+        Sheet sheet = book.createSheet("Модели");
 
         assertThatExceptionOfType(PriceImportException.class)
                 .isThrownBy(() -> parser.parse(sheet))
-                .withMessageContaining("Invalid headers");
+                .withMessageContaining("Модели");
+    }
+
+    @Test
+    void shouldThrow_whenNameHeaderIncorrect() {
+        book = new XSSFWorkbook();
+        Sheet sheet = book.createSheet("Модели");
+        Row header = sheet.createRow(0);
+        header.createCell(ModelHeaders.NAME.cellNumber()).setCellValue("НЕПРАВИЛЬНО");
+        header.createCell(ModelHeaders.TYPE.cellNumber()).setCellValue(ModelHeaders.TYPE.title());
+        header.createCell(ModelHeaders.BASE_PRICE.cellNumber()).setCellValue(ModelHeaders.BASE_PRICE.title());
+
+        assertThatExceptionOfType(PriceImportException.class)
+                .isThrownBy(() -> parser.parse(sheet))
+                .withMessageContaining("Модели")
+                .withMessageContaining("1")
+                .withMessageContaining("Название");
+    }
+
+    @Test
+    void shouldThrow_whenTypeHeaderIncorrect() {
+        book = new XSSFWorkbook();
+        Sheet sheet = book.createSheet("Модели");
+        Row header = sheet.createRow(0);
+        header.createCell(ModelHeaders.NAME.cellNumber()).setCellValue(ModelHeaders.NAME.title());
+        header.createCell(ModelHeaders.TYPE.cellNumber()).setCellValue("НЕПРАВИЛЬНО");
+        header.createCell(ModelHeaders.BASE_PRICE.cellNumber()).setCellValue(ModelHeaders.BASE_PRICE.title());
+
+        assertThatExceptionOfType(PriceImportException.class)
+                .isThrownBy(() -> parser.parse(sheet))
+                .withMessageContaining("Модели")
+                .withMessageContaining("2")
+                .withMessageContaining("Тип модели");
+    }
+
+    @Test
+    void shouldThrow_whenBasePriceHeaderIncorrect() {
+        book = new XSSFWorkbook();
+        Sheet sheet = book.createSheet("Модели");
+        Row header = sheet.createRow(0);
+        header.createCell(ModelHeaders.NAME.cellNumber()).setCellValue(ModelHeaders.NAME.title());
+        header.createCell(ModelHeaders.TYPE.cellNumber()).setCellValue(ModelHeaders.TYPE.title());
+        header.createCell(ModelHeaders.BASE_PRICE.cellNumber()).setCellValue("НЕПРАВИЛЬНО");
+
+        assertThatExceptionOfType(PriceImportException.class)
+                .isThrownBy(() -> parser.parse(sheet))
+                .withMessageContaining("Модели")
+                .withMessageContaining("3")
+                .withMessageContaining("Базовая цена");
     }
 
     @Test
@@ -96,7 +145,9 @@ public class ModelSheetParserTest {
 
         assertThatExceptionOfType(PriceImportException.class)
                 .isThrownBy(() -> parser.parse(sheet))
-                .withMessageContaining("Unknown " + ModelHeaders.TYPE.title());
+                .withMessageContaining("Модели")
+                .withMessageContaining("2")
+                .withMessageContaining(ModelHeaders.TYPE.title());
     }
 
     @Test
@@ -119,7 +170,9 @@ public class ModelSheetParserTest {
 
         assertThatExceptionOfType(PriceImportException.class)
                 .isThrownBy(() -> parser.parse(sheet))
-                .withMessageContaining("Fix the file or remove trailing rows");
+                .withMessageContaining("Модели")
+                .withMessageContaining("7")
+                .withMessageContaining("Исправьте файл или удалите лишние строки");
     }
 
     @Test
@@ -156,7 +209,7 @@ public class ModelSheetParserTest {
 
     private Sheet buildSheet(List<ParsedModel> models) {
         book = new XSSFWorkbook();
-        Sheet sheet = book.createSheet();
+        Sheet sheet = book.createSheet("Модели");
 
         int rowNumber = 0;
         Row header = sheet.createRow(rowNumber);

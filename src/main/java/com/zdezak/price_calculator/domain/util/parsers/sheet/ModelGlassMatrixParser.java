@@ -9,6 +9,7 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.springframework.stereotype.Component;
 
+import com.zdezak.price_calculator.domain.exception.ErrorMessages;
 import com.zdezak.price_calculator.domain.exception.PriceImportException;
 import com.zdezak.price_calculator.domain.util.parsers.CellReader;
 import com.zdezak.price_calculator.domain.util.parsers.Header;
@@ -23,9 +24,12 @@ public class ModelGlassMatrixParser {
         int rowNumber = 0;
 
         Row headers = sheet.getRow(rowNumber);
-        if (headers == null || !CellReader.isHeader(headers, ModelGlassHeaders.MODEL)) {
-            throw new PriceImportException("Invalid header in glass surcharge sheet (column "
-                    + (ModelGlassHeaders.MODEL.cellNumber() + 1) + ")");
+        if (headers == null) {
+            throw new PriceImportException(String.format(ErrorMessages.NO_HEADERS, sheet.getSheetName()));
+        }
+        if (!CellReader.isHeader(headers, ModelGlassHeaders.MODEL)) {
+            throw new PriceImportException(String.format(ErrorMessages.INVALID_HEADER, sheet.getSheetName(),
+                    ModelGlassHeaders.MODEL.cellNumber() + 1, ModelGlassHeaders.MODEL.title()));
         }
 
         int headerNumber = 1;
@@ -38,19 +42,19 @@ public class ModelGlassMatrixParser {
         short lastCellNum = headers.getLastCellNum();
         for (int i = headerNumber; i < lastCellNum; i++) {
             if (!isBlankHeaderCell(headers.getCell(i))) {
-                throw new PriceImportException("Data found at position "+(i+1)+" after a blank column. Fix the file or remove trailing columns.");
+                throw new PriceImportException(String.format(ErrorMessages.BLANK_COLUMN_BEFORE_DATA,sheet.getSheetName(), i+1));
 
             }
         }
 
         if (glasses.isEmpty()) {
-            throw new PriceImportException("Not found any glass name in glass surcharge sheet (column 2)");
+            throw new PriceImportException(String.format(ErrorMessages.NOT_FOUND_NAMES, sheet.getSheetName(), "стекол", 2));
         }
 
         rowNumber++;
         Row row = sheet.getRow(rowNumber);
         if (row == null || CellReader.isBlankRow(row, ModelGlassHeaders.MODEL)) {
-            throw new PriceImportException("Table is empty in glass surcharge sheet");
+            throw new PriceImportException(String.format(ErrorMessages.TABLE_EMPTY, sheet.getSheetName()));
         }
         boolean dataStarted = false;
         boolean dataEnded = false;
@@ -61,12 +65,12 @@ public class ModelGlassMatrixParser {
                 }
             } else {
                 if (dataEnded) {
-                    throw new PriceImportException("Blank row at line " + (rowNumber + 1) + " followed by data. " +
-                            "Fix the file or remove trailing rows in glass surcharge sheet.");
+                    throw new PriceImportException(
+                            String.format(ErrorMessages.BLANK_ROW_BEFORE_DATA, sheet.getSheetName(), rowNumber + 1));
                 }
                 dataStarted = true;
                 for (Header glass : glasses) {
-                    ParsedModelGlass pair = parseRow(row, ModelGlassHeaders.MODEL, glass);
+                    ParsedModelGlass pair = parseRow(row, ModelGlassHeaders.MODEL, glass, sheet.getSheetName());
                     if (pair.surcharge() != null) {
                         result.add(pair);
                     }
@@ -80,12 +84,16 @@ public class ModelGlassMatrixParser {
         return result;
     }
 
-    private ParsedModelGlass parseRow(Row row, Header modelHeader, Header glassHeader) {
-        String model = CellReader.readString(row, modelHeader);
-        String glass = glassHeader.title();
-        BigDecimal surcharge = CellReader.readDecimalOrMarker(row, glassHeader);
+    private ParsedModelGlass parseRow(Row row, Header modelHeader, Header glassHeader, String sheetName) {
+        try {
+            String model = CellReader.readString(row, modelHeader);
+            String glass = glassHeader.title();
+            BigDecimal surcharge = CellReader.readDecimalOrMarker(row, glassHeader);
 
-        return new ParsedModelGlass(model, glass, surcharge);
+            return new ParsedModelGlass(model, glass, surcharge);
+        } catch (Exception e) {
+            throw new PriceImportException(String.format("Лист '%s': %s", sheetName, e.getMessage()));
+        }
     }
 
     private boolean isBlankHeaderCell(Cell cell) {

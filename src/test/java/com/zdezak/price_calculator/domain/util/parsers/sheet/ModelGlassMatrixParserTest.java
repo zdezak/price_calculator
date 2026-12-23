@@ -57,18 +57,33 @@ public class ModelGlassMatrixParserTest {
 
         assertThatExceptionOfType(PriceImportException.class)
                 .isThrownBy(() -> parser.parse(sheet))
-                .withMessageContaining("Table is empty in glass surcharge sheet");
+                .withMessageContaining("Наценка за стекло")
+                .withMessageContaining("таблица пустая");
+    }
+
+    @Test
+    void shouldThrow_whenNoHeader() {
+        book = new XSSFWorkbook();
+        Sheet sheet = book.createSheet("Наценка за стекло");
+        sheet.createRow(0).createCell(ModelGlassHeaders.MODEL.cellNumber()).setCellValue("WRONG");
+
+        assertThatExceptionOfType(PriceImportException.class)
+                .isThrownBy(() -> parser.parse(sheet))
+                .withMessageContaining("Наценка за стекло");
+
     }
 
     @Test
     void shouldThrow_whenHeaderIncorrect() {
         book = new XSSFWorkbook();
-        Sheet sheet = book.createSheet();
+        Sheet sheet = book.createSheet("Наценка за стекло");
         sheet.createRow(0).createCell(ModelGlassHeaders.MODEL.cellNumber()).setCellValue("WRONG");
 
         assertThatExceptionOfType(PriceImportException.class)
                 .isThrownBy(() -> parser.parse(sheet))
-                .withMessageContaining("Invalid header in glass surcharge sheet");
+                .withMessageContaining("Наценка за стекло")
+                .withMessageContaining("1")
+                .withMessageContaining("Модель");
 
     }
 
@@ -79,7 +94,9 @@ public class ModelGlassMatrixParserTest {
         Sheet sheet = buildSheet(List.of(model), List.of(), surcharge);
         assertThatExceptionOfType(PriceImportException.class)
                 .isThrownBy(() -> parser.parse(sheet))
-                .withMessageContaining("Not found any glass name in glass surcharge sheet");
+                .withMessageContaining("Наценка за стекло")
+                .withMessageContaining("2")
+                .withMessageContaining("стекол");
     }
 
     @Test
@@ -95,11 +112,13 @@ public class ModelGlassMatrixParserTest {
 
         assertThatExceptionOfType(PriceImportException.class)
                 .isThrownBy(() -> parser.parse(sheet))
-                .withMessageContaining("Blank row at line");
+                .withMessageContaining("Наценка за стекло")
+                .withMessageContaining("4")
+                .withMessageContaining("Исправьте файл или удалите лишние строки");
     }
 
     @Test
-    void shouldThrow_whenBlankCellInHeaders () {
+    void shouldThrow_whenBlankCellInHeaders() {
         ParsedModel model = new ParsedModel("Х", ModelType.NONE, new BigDecimal(1000));
         ParsedGlass glass = new ParsedGlass("Нет", ModelType.NONE);
         BigDecimal surcharge = BigDecimal.valueOf(100);
@@ -110,7 +129,9 @@ public class ModelGlassMatrixParserTest {
 
         assertThatExceptionOfType(PriceImportException.class)
                 .isThrownBy(() -> parser.parse(sheet))
-                .withMessageContaining("Data found at position 4 after a blank column. Fix the file or remove trailing columns.");
+                .withMessageContaining("Наценка за стекло")
+                .withMessageContaining("4")
+                .withMessageContaining("Исправьте файл или удалите лишние столбцы");
     }
 
     @Test
@@ -129,7 +150,7 @@ public class ModelGlassMatrixParserTest {
     @Test
     void shouldThrow_whenNullCellInMiddleOfHeaders() {
         book = new XSSFWorkbook();
-        Sheet sheet = book.createSheet();
+        Sheet sheet = book.createSheet("Наценка за стекло");
         Row headers = sheet.createRow(0);
         headers.createCell(ModelGlassHeaders.MODEL.cellNumber()).setCellValue(ModelGlassHeaders.MODEL.title());
         headers.createCell(1).setCellValue("Сатин");
@@ -144,7 +165,9 @@ public class ModelGlassMatrixParserTest {
 
         assertThatExceptionOfType(PriceImportException.class)
                 .isThrownBy(() -> parser.parse(sheet))
-                .withMessageContaining("Data found at position 11 after a blank column. Fix the file or remove trailing columns.");
+                .withMessageContaining("Наценка за стекло")
+                .withMessageContaining("11")
+                .withMessageContaining("Исправьте файл или удалите лишние столбцы");
     }
 
     @Test
@@ -166,7 +189,7 @@ public class ModelGlassMatrixParserTest {
 
     private Sheet buildSheet(List<ParsedModel> models, List<ParsedGlass> glasses, BigDecimal surcharge) {
         book = new XSSFWorkbook();
-        Sheet sheet = book.createSheet();
+        Sheet sheet = book.createSheet("Наценка за стекло");
         int rowNumber = 0;
         int headerNumber = 0;
 

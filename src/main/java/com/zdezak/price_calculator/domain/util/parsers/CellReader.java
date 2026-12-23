@@ -6,6 +6,7 @@ import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.Row;
 import com.zdezak.price_calculator.domain.ModelType;
+import com.zdezak.price_calculator.domain.exception.ErrorMessages;
 import com.zdezak.price_calculator.domain.exception.PriceImportException;
 
 public final class CellReader {
@@ -14,8 +15,13 @@ public final class CellReader {
     public static String readString(Row row, Header header) {
         Cell cell = row.getCell(header.cellNumber());
 
-        if (cell == null || cell.getCellType() != CellType.STRING) {
-            throw new PriceImportException(header.title() + " must be text (row " + (row.getRowNum() + 1) + ")");
+        if (cell == null) {
+            throw new PriceImportException(
+                    String.format(ErrorMessages.CELL_MISSING, header.title(), row.getRowNum() + 1));
+        }
+        if (cell.getCellType() != CellType.STRING) {
+            throw new PriceImportException(
+                    String.format(ErrorMessages.MUST_BE_TEXT, header.title(), row.getRowNum() + 1));
         }
 
         return cell.getStringCellValue().trim();
@@ -24,7 +30,8 @@ public final class CellReader {
     public static BigDecimal readDecimal(Row row, Header header) {
         Cell cell = row.getCell(header.cellNumber());
         if (cell == null || cell.getCellType() != CellType.NUMERIC) {
-            throw new PriceImportException(header.title() + " must be numeric (row " + (row.getRowNum() + 1) + ")");
+            throw new PriceImportException(
+                    String.format(ErrorMessages.MUST_BE_NUMERIC, header.title(), row.getRowNum() + 1));
         }
         BigDecimal decimal = BigDecimal.valueOf(cell.getNumericCellValue()).setScale(2, RoundingMode.HALF_UP);
 
@@ -33,28 +40,33 @@ public final class CellReader {
 
     public static BigDecimal readDecimalOrMarker(Row row, Header header) {
         Cell cell = row.getCell(header.cellNumber());
-        if(cell == null){
-            throw new PriceImportException(header.title() + " is empty (row " + (row.getRowNum() + 1) + "). Use marker '" + MARKER + "' for unused cells");
+        if (cell == null) {
+            throw new PriceImportException(
+                    String.format(ErrorMessages.CELL_MISSING_MARKER, header.title(), row.getRowNum() + 1, MARKER));
         }
-        if(cell.getCellType() == CellType.STRING){
+        if (cell.getCellType() == CellType.STRING) {
             String s = cell.getStringCellValue().trim();
-            if(s.equals(MARKER)) return null;
-            throw new PriceImportException(header.title() + " has unexpected text '"+s+"' (row "+(row.getRowNum()+1)+")");
+            if (s.equals(MARKER))
+                return null;
+            throw new PriceImportException(
+                    String.format(ErrorMessages.UNKNOWN_TEXT_MARKER, header.title(), s, row.getRowNum() + 1, MARKER));
         }
         if (cell.getCellType() == CellType.NUMERIC) {
             return BigDecimal.valueOf(cell.getNumericCellValue()).setScale(2, RoundingMode.HALF_UP);
         }
-        throw new PriceImportException(header.title() + " has unsupported type (row " + (row.getRowNum() + 1) + ")");
+        throw new PriceImportException(
+                String.format(ErrorMessages.UNSUPPORTED_TYPE_MARKER, header.title(), row.getRowNum() + 1));
     }
 
     public static ModelType readModelType(Row row, Header header) {
         String raw = readString(row, header);
         ModelType modelType;
         try {
+            raw = raw.toUpperCase();
             modelType = ModelType.valueOf(raw);
         } catch (Exception e) {
             throw new PriceImportException(
-                    "Unknown " + header.title() + " '" + raw + "' (row " + (row.getRowNum() + 1) + ")");
+                    String.format(ErrorMessages.UNKNOWN_MODEL_TYPE, header.title(), row.getRowNum() + 1));
         }
 
         return modelType;

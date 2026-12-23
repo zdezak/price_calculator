@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 
 import org.springframework.stereotype.Service;
 
+import com.zdezak.price_calculator.domain.exception.ErrorMessages;
 import com.zdezak.price_calculator.domain.exception.InvalidSizeException;
 import com.zdezak.price_calculator.domain.exception.ResourceNotFoundException;
 import com.zdezak.price_calculator.domain.value.Door;
@@ -35,20 +36,17 @@ public class CalculateService {
     public Price calculatePrice(Door door) {
 
         BigDecimal basePrice = modelRepository.findById(door.getModelId())
-                .orElseThrow(() -> new ResourceNotFoundException("Model not found with id=" + door.getModelId()))
+                .orElseThrow(() -> new ResourceNotFoundException(String.format(ErrorMessages.MODEL_NOT_FOUND)))
                 .getBasePrice();
         BigDecimal colorSurcharge = modelColorSurchargeRepository
                 .findByModelIdAndColorId(door.getModelId(), door.getColorId())
                 .orElseThrow(
-                        () -> new ResourceNotFoundException("No color surcharge for modelId=" + door.getModelId()
-                                + " and colorId=" + door.getColorId()))
+                        () -> new ResourceNotFoundException(String.format(ErrorMessages.COLOR_SURCHARGE_NOT_FOUND)))
                 .getSurchargeValue();
 
         BigDecimal glassSurcharge = modelGlassSurchargeRepository
                 .findByModelIdAndGlassId(door.getModelId(), door.getGlassId())
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "No glass surcharge for modelId=" + door.getModelId()
-                                + " and glassId=" + door.getGlassId()))
+                .orElseThrow(() -> new ResourceNotFoundException(String.format(ErrorMessages.GLASS_SURCHARGE_NOT_FOUND)))
                 .getSurchargeValue();
 
         BigDecimal sizeSurcharge = BigDecimal.valueOf(calculateSizeSurcharge(door.getWidth()));
@@ -68,12 +66,10 @@ public class CalculateService {
 
     private int calculatePercentSurcharge(int height, int width) {
         if (height > MAX_HEIGHT || height < MIN_HEIGHT) {
-            throw new InvalidSizeException(
-                    "Height " + height + " mm must be between " + MIN_HEIGHT + " and " + MAX_HEIGHT + " mm");
+            throw new InvalidSizeException(String.format(ErrorMessages.INVALID_HEIGHT, height, MIN_HEIGHT, MAX_HEIGHT));
         }
         if (width < MIN_WIDTH || width > MAX_WIDTH) {
-            throw new InvalidSizeException(
-                    "Width " + width + " mm must be between " + MIN_WIDTH + " and " + MAX_WIDTH + " mm");
+            throw new InvalidSizeException(String.format(ErrorMessages.INVALID_WIDTH, width, MIN_WIDTH, MAX_WIDTH));
         }
         if (isStandardSize(height, width)) {
             return 0;
