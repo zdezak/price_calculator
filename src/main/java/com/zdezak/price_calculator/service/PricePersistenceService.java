@@ -56,11 +56,11 @@ public class PricePersistenceService {
     }
 
     private void deleteAll() {
-        modelColorSurchargeRepository.deleteAll();
-        modelGlassSurchargeRepository.deleteAll();
-        modelRepository.deleteAll();
-        colorRepository.deleteAll();
-        glassRepository.deleteAll();
+        modelColorSurchargeRepository.deleteAllInBatch();
+        modelGlassSurchargeRepository.deleteAllInBatch();
+        modelRepository.deleteAllInBatch();
+        colorRepository.deleteAllInBatch();
+        glassRepository.deleteAllInBatch();
     }
 
     private List<Model> saveModels(List<ParsedModel> parsedModels) {

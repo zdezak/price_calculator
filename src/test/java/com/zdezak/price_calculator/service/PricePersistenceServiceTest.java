@@ -83,11 +83,11 @@ public class PricePersistenceServiceTest {
                                 colorRepository,
                                 glassRepository);
 
-                inOrder.verify(modelColorSurchargeRepository).deleteAll();
-                inOrder.verify(modelGlassSurchargeRepository).deleteAll();
-                inOrder.verify(modelRepository).deleteAll();
-                inOrder.verify(colorRepository).deleteAll();
-                inOrder.verify(glassRepository).deleteAll();
+                inOrder.verify(modelColorSurchargeRepository).deleteAllInBatch();
+                inOrder.verify(modelGlassSurchargeRepository).deleteAllInBatch();
+                inOrder.verify(modelRepository).deleteAllInBatch();
+                inOrder.verify(colorRepository).deleteAllInBatch();
+                inOrder.verify(glassRepository).deleteAllInBatch();
 
                 ArgumentCaptor<List<Model>> modelsCaptor = listCaptor();
 
